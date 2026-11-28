@@ -1,6 +1,6 @@
 # Movie Potential app
 
-Live lasso rating predictions, three-class logistic financial predictions, all-model comparisons, and project context. Run from the repository root:
+Live rating predictions from the selected linear variant (currently Lasso), three-class logistic financial predictions, all-model comparisons, and project context. Run from the repository root:
 
 ```bash
 /opt/miniconda3/envs/ds6001/bin/python -m pip install -r app/requirements.txt
@@ -11,11 +11,11 @@ Live lasso rating predictions, three-class logistic financial predictions, all-m
 
 Select a later-test movie and click **Predict**. The app loads saved fitted pipelines, uses only their predictor columns, and shows all three financial probabilities and applies the hit threshold saved in the manifest. Toggle actual results to compare. Movies outside the financial cohort receive a rating prediction but financial prediction/outcome is unavailable; they are not labeled as busts. Training movies are excluded from the demo.
 
-Lasso uses the validation-selected representation, penalty and trimmed feature list recorded in the manifest. Logistic estimates Bust / Moderate success / Hit using overlap-reviewed, validation-selected features and settings. Below the selected hit threshold, the larger Bust/Moderate probability determines the label. Preprocessing is saved inside each fitted pipeline. No training or model search happens when the app opens. Probabilities are model estimates, not calibrated guarantees.
+The linear notebook compares OLS, Ridge, Lasso and Elastic Net on the same training-validation folds and chooses the lowest mean validation MAE. Model Comparison shows the winner, with all four variants available in an expander. Currently Lasso uses the validation-selected representation, penalty and trimmed feature list recorded in the manifest. Logistic estimates Bust / Moderate success / Hit using overlap-reviewed, validation-selected features and settings. Below the selected hit threshold, the larger Bust/Moderate probability determines the label. Preprocessing is saved inside each fitted pipeline. No training or model search happens when the app opens. Probabilities are model estimates, not calibrated guarantees.
 
 ## Models and comparisons
 
-`artifacts/` contains two compact fitted pipelines, a provenance manifest, and metrics for all 13 implemented model notebooks. The loader checks artifact hashes, dataset/code/shared-helper hashes, and scikit-learn version before loading models. Do not load uploaded/untrusted joblib files.
+`artifacts/` contains two compact fitted pipelines, a provenance manifest, and metrics for all 10 model notebooks, including the four variants within the linear family. The loader checks artifact hashes, dataset/code/shared-helper hashes, and scikit-learn version before loading models. Do not load uploaded/untrusted joblib files.
 
 Comparisons prefer current local `Data_visualization/results/` reports and fall back to packaged metrics when those ignored files are absent on a fresh clone. Both sources require matching dataset/code/writer/shared-helper hashes and the three-class outcome schema. Stale results are marked unavailable. Charts keep evaluation cohorts separate. CSVs and source notebooks are read-only inputs.
 
@@ -27,7 +27,7 @@ Only needed after changing model code, selection, or datasets. First ensure all 
 /opt/miniconda3/envs/ds6001/bin/python app/export_models.py
 ```
 
-This reruns the lasso and logistic notebooks' tagged training/selection cells in memory, fits only earlier training rows, and refuses to export unless every held-out prediction matches the notebook's saved report. It also packages comparison metrics. Use `--rating-only` to export lasso while retaining the verified success pipeline without fitting it again. It does not rewrite notebooks or CSVs. Commit updated artifacts together with their matching source code/data.
+This reruns the consolidated linear notebook (all four variants) and the logistic notebook's tagged training/selection cells in memory, fits only earlier training rows, and refuses to export unless every held-out prediction matches the notebook's saved report. It also packages comparison metrics. Use `--rating-only` to export the selected linear variant while retaining the verified success pipeline without fitting it again. It does not rewrite notebooks or CSVs. Commit updated artifacts together with their matching source code/data.
 
 After adding a comparison model, use `app/export_models.py --comparisons-only` with the same Python command to refresh metrics without retraining or changing either prediction pipeline. This requires current local reports for every model.
 

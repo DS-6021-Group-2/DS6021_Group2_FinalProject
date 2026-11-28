@@ -1,336 +1,4 @@
 {
-  "rating/elastic_net_model": {
-    "schema_version": 2,
-    "outcome_schema": "rating-v1",
-    "dependencies_sha256": {
-      "Modeling_scripts/helpers/financial_outcomes.py": "b13dc7645ed5de500ae05b2370ccda3a83b9bf00753d1b48b24d7e00fabee0a1",
-      "Modeling_scripts/helpers/model_diagnostics.py": "1cd1db1dea7dd80310a4663b8b1e5eb80d5429727e9e1ddcabf94c84650765fc",
-      "Modeling_scripts/helpers/overlap_review.py": "8522c493cd97ac52e742630d092d56affa9b8b74b89862ad46af60491dde165a",
-      "Modeling_scripts/helpers/model_workflow.py": "a6d1c67cfb56c305c6661ba8e3222f3dd788f447880f368cb7119e8326267171",
-      "Modeling_scripts/helpers/project_policy.py": "2c701aa227b444c8cb5750f1c9a3d89a43cf5017347df14caf820376d080d5fe"
-    },
-    "created_utc": "2026-11-16T14:40:23.802033+00:00",
-    "task": "rating",
-    "model_key": "elastic_net_model",
-    "notebook": "Modeling_scripts/rating_models/elastic_net_model.ipynb",
-    "code_sha256": "a0dce8922874a47c74f693810e60ad122e4ff9a9984e30a46bac1a8a8c40fcb9",
-    "writer_sha256": "9613456cb95e1f752a25ef181af1b198a1519abfaf5e6a6caaf117a13a114dc9",
-    "dataset": "data/model_data_rating.csv",
-    "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
-    "cutoff": "2017-11-18",
-    "train_count": 9405,
-    "test_count": 3871,
-    "model_settings": {
-      "alpha": 0.01,
-      "max_iter": 50000,
-      "tol": 0.0001,
-      "precompute": true,
-      "l1_ratio": 0.5
-    },
-    "parameter_grid": {
-      "preprocessor__numeric__polynomial__degree": [
-        1,
-        2
-      ],
-      "regression__alpha": [
-        0.001,
-        0.003,
-        0.01,
-        0.03,
-        0.1
-      ],
-      "regression__l1_ratio": [
-        0.05,
-        0.2,
-        0.5,
-        0.8
-      ]
-    },
-    "selection_metric": "MAE",
-    "precision_goal": null,
-    "precision_requirement_met": null,
-    "baseline_test_metrics": {
-      "MAE": 0.6122964776728933,
-      "RMSE": 0.7745652437089054,
-      "R2": -0.07336747782025421
-    },
-    "versions": {
-      "Original": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "company_films_5yr_log1p",
-          "franchise_prior_films_log1p",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "dir_first_film",
-          "dir_no_track_record",
-          "backfill_unavailable",
-          "dir_no_rating_history",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary"
-        ],
-        "train_metrics": {
-          "MAE": 0.5073120991555685,
-          "RMSE": 0.6507100899571683,
-          "R2": 0.3416794834244521
-        },
-        "test_metrics": {
-          "MAE": 0.5367599475417754,
-          "RMSE": 0.676743366519066,
-          "R2": 0.1806292875622324
-        },
-        "validation": {
-          "MAE": 0.5200795255755577,
-          "RMSE": 0.6655182735595861,
-          "R2": 0.31764596066108525
-        }
-      },
-      "Settings only": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "company_films_5yr_log1p",
-          "franchise_prior_films_log1p",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "dir_first_film",
-          "dir_no_track_record",
-          "backfill_unavailable",
-          "dir_no_rating_history",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary"
-        ],
-        "train_metrics": {
-          "MAE": 0.4957064656716067,
-          "RMSE": 0.6344705526530123,
-          "R2": 0.37412839507001405
-        },
-        "test_metrics": {
-          "MAE": 0.4972188884549645,
-          "RMSE": 0.6330113165112627,
-          "R2": 0.2831052999490965
-        },
-        "validation": {}
-      },
-      "Selected": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_films_log1p",
-          "dir_first_film",
-          "dir_no_track_record",
-          "dir_prior_rating_smoothed",
-          "dir_no_rating_history",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "backfill_unavailable"
-        ],
-        "train_metrics": {
-          "MAE": 0.4904204297138819,
-          "RMSE": 0.6286708586924135,
-          "R2": 0.38551828058529836
-        },
-        "test_metrics": {
-          "MAE": 0.4970634366467681,
-          "RMSE": 0.6341441071282358,
-          "R2": 0.2805371998278424
-        },
-        "validation": {
-          "MAE": 0.5062189713410952,
-          "RMSE": 0.6491848331985126,
-          "R2": 0.35046635152297884
-        }
-      },
-      "Before overlap trim": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "dir_first_film",
-          "dir_no_track_record",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_no_rating_history",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "backfill_unavailable"
-        ],
-        "train_metrics": {
-          "MAE": 0.48669343911701723,
-          "RMSE": 0.6246489518685858,
-          "R2": 0.3933553955486294
-        },
-        "test_metrics": {
-          "MAE": 0.49485484754901027,
-          "RMSE": 0.6315701796941576,
-          "R2": 0.2863658018493497
-        },
-        "validation": {
-          "MAE": 0.5093469770235622,
-          "RMSE": 0.6663007912506161,
-          "R2": 0.31579925513955576
-        }
-      }
-    },
-    "overlap_review": {
-      "status": "Trim selected using chronological training validation only.",
-      "rules": {
-        "mae_tolerance": 0.002,
-        "hit_f1_tolerance": 0.005,
-        "macro_f1_tolerance": 0.01,
-        "precision_floor": null
-      },
-      "comparison": [
-        {
-          "Feature set": "+ Actor history",
-          "Settings": "Reference",
-          "MAE": 0.509346977024,
-          "RMSE": 0.666300791251,
-          "R2": 0.31579925514,
-          "Score_std": 0.016717542575,
-          "Trim": "Before overlap trim",
-          "Predictors": 38,
-          "Removed": "None",
-          "Threshold": null,
-          "Threshold distance": 0,
-          "Stage": "Before overlap trim",
-          "Transformed inputs": 130.0,
-          "VIF >=10": 52.0,
-          "Maximum VIF": 682.744703467878
-        },
-        {
-          "Feature set": "+ Actor history | Lean history + director count",
-          "Settings": "Candidate 27",
-          "MAE": 0.506218971341,
-          "RMSE": 0.649184833199,
-          "R2": 0.350466351523,
-          "Score_std": 0.013747439097,
-          "Trim": "Lean history + director count",
-          "Predictors": 33,
-          "Removed": "n_genres, imdb_director_count, dir_years_active_log1p, dir_prior_known_films_log1p, dir_prior_rated_films_log1p",
-          "Threshold": null,
-          "Threshold distance": 0,
-          "Stage": "After overlap review",
-          "Transformed inputs": 75.0,
-          "VIF >=10": 3.0,
-          "Maximum VIF": 19.584417069596
-        }
-      ],
-      "candidate_count": 121
-    },
-    "cohort_id": "5412058bc997"
-  },
   "rating/gradient_boosting": {
     "schema_version": 2,
     "outcome_schema": "rating-v1",
@@ -1333,7 +1001,7 @@
     },
     "cohort_id": "5412058bc997"
   },
-  "rating/lasso_model": {
+  "rating/linear_model": {
     "schema_version": 2,
     "outcome_schema": "rating-v1",
     "dependencies_sha256": {
@@ -1343,11 +1011,11 @@
       "Modeling_scripts/helpers/model_workflow.py": "a6d1c67cfb56c305c6661ba8e3222f3dd788f447880f368cb7119e8326267171",
       "Modeling_scripts/helpers/project_policy.py": "2c701aa227b444c8cb5750f1c9a3d89a43cf5017347df14caf820376d080d5fe"
     },
-    "created_utc": "2026-11-16T14:40:07.342297+00:00",
+    "created_utc": "2026-11-28T17:50:42.138025+00:00",
     "task": "rating",
-    "model_key": "lasso_model",
-    "notebook": "Modeling_scripts/rating_models/lasso_model.ipynb",
-    "code_sha256": "66c39f6a9d71b8fee7e6eb216bcb4ca96b8fcaf737bdda2644447b63078901b2",
+    "model_key": "linear_model",
+    "notebook": "Modeling_scripts/rating_models/linear_model.ipynb",
+    "code_sha256": "34b7bd729ab9d8765c334f75b2b833ee556fdb57a9fee028164d762e3a7893f8",
     "writer_sha256": "9613456cb95e1f752a25ef181af1b198a1519abfaf5e6a6caaf117a13a114dc9",
     "dataset": "data/model_data_rating.csv",
     "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
@@ -1634,7 +1302,7 @@
           "Stage": "Before overlap trim",
           "Transformed inputs": 130.0,
           "VIF >=10": 52.0,
-          "Maximum VIF": 682.744703467878
+          "Maximum VIF": 682.744703467882
         },
         {
           "Feature set": "+ Actor history | Lean history + director count",
@@ -1656,318 +1324,1303 @@
       ],
       "candidate_count": 31
     },
-    "cohort_id": "5412058bc997"
-  },
-  "rating/linear_model": {
-    "schema_version": 2,
-    "outcome_schema": "rating-v1",
-    "dependencies_sha256": {
-      "Modeling_scripts/helpers/financial_outcomes.py": "b13dc7645ed5de500ae05b2370ccda3a83b9bf00753d1b48b24d7e00fabee0a1",
-      "Modeling_scripts/helpers/model_diagnostics.py": "1cd1db1dea7dd80310a4663b8b1e5eb80d5429727e9e1ddcabf94c84650765fc",
-      "Modeling_scripts/helpers/overlap_review.py": "8522c493cd97ac52e742630d092d56affa9b8b74b89862ad46af60491dde165a",
-      "Modeling_scripts/helpers/model_workflow.py": "a6d1c67cfb56c305c6661ba8e3222f3dd788f447880f368cb7119e8326267171",
-      "Modeling_scripts/helpers/project_policy.py": "2c701aa227b444c8cb5750f1c9a3d89a43cf5017347df14caf820376d080d5fe"
-    },
-    "created_utc": "2026-11-16T14:39:48.015307+00:00",
-    "task": "rating",
-    "model_key": "linear_model",
-    "notebook": "Modeling_scripts/rating_models/linear_model.ipynb",
-    "code_sha256": "7e1abf5b3da94010f12f6d224e1154eede996a5323bba4997925f58b0806ef04",
-    "writer_sha256": "9613456cb95e1f752a25ef181af1b198a1519abfaf5e6a6caaf117a13a114dc9",
-    "dataset": "data/model_data_rating.csv",
-    "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
-    "cutoff": "2017-11-18",
-    "train_count": 9405,
-    "test_count": 3871,
-    "model_settings": {},
-    "parameter_grid": {
-      "preprocessor__numeric__polynomial__degree": [
-        1,
-        2
-      ],
-      "preprocessor__numeric__imputer__add_indicator": [
-        false,
-        true
-      ]
-    },
-    "selection_metric": "MAE",
-    "precision_goal": null,
-    "precision_requirement_met": null,
-    "baseline_test_metrics": {
-      "MAE": 0.6122964776728933,
-      "RMSE": 0.7745652437089054,
-      "R2": -0.07336747782025421
-    },
-    "versions": {
-      "Original": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "company_films_5yr_log1p",
-          "franchise_prior_films_log1p",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "dir_first_film",
-          "dir_no_track_record",
-          "backfill_unavailable",
-          "dir_no_rating_history",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary"
-        ],
-        "train_metrics": {
-          "MAE": 0.4994919284016873,
-          "RMSE": 0.6422832510777519,
-          "R2": 0.3586198688335518
+    "selected_variant": "Lasso",
+    "variant_selection": "Lowest mean chronological validation MAE after overlap review",
+    "linear_variants": {
+      "OLS": {
+        "schema_version": 2,
+        "outcome_schema": "rating-v1",
+        "dependencies_sha256": {
+          "Modeling_scripts/helpers/financial_outcomes.py": "b13dc7645ed5de500ae05b2370ccda3a83b9bf00753d1b48b24d7e00fabee0a1",
+          "Modeling_scripts/helpers/model_diagnostics.py": "1cd1db1dea7dd80310a4663b8b1e5eb80d5429727e9e1ddcabf94c84650765fc",
+          "Modeling_scripts/helpers/overlap_review.py": "8522c493cd97ac52e742630d092d56affa9b8b74b89862ad46af60491dde165a",
+          "Modeling_scripts/helpers/model_workflow.py": "a6d1c67cfb56c305c6661ba8e3222f3dd788f447880f368cb7119e8326267171",
+          "Modeling_scripts/helpers/project_policy.py": "2c701aa227b444c8cb5750f1c9a3d89a43cf5017347df14caf820376d080d5fe"
         },
-        "test_metrics": {
-          "MAE": 0.5466586799133738,
-          "RMSE": 0.6884147033227042,
-          "R2": 0.15212330835552823
+        "created_utc": "2026-11-28T17:50:41.738824+00:00",
+        "task": "rating",
+        "model_key": "linear_model",
+        "notebook": "Modeling_scripts/rating_models/linear_model.ipynb",
+        "code_sha256": "34b7bd729ab9d8765c334f75b2b833ee556fdb57a9fee028164d762e3a7893f8",
+        "writer_sha256": "9613456cb95e1f752a25ef181af1b198a1519abfaf5e6a6caaf117a13a114dc9",
+        "dataset": "data/model_data_rating.csv",
+        "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
+        "cutoff": "2017-11-18",
+        "train_count": 9405,
+        "test_count": 3871,
+        "model_settings": {},
+        "parameter_grid": {
+          "preprocessor__numeric__polynomial__degree": [
+            1,
+            2
+          ],
+          "preprocessor__numeric__imputer__add_indicator": [
+            false,
+            true
+          ]
         },
-        "validation": {
-          "MAE": 0.521887482759296,
-          "RMSE": 0.6673233270885213,
-          "R2": 0.3138872703696029
+        "selection_metric": "MAE",
+        "precision_goal": null,
+        "precision_requirement_met": null,
+        "baseline_test_metrics": {
+          "MAE": 0.6122964776728933,
+          "RMSE": 0.7745652437089054,
+          "R2": -0.07336747782025421
+        },
+        "versions": {
+          "Original": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "company_films_5yr_log1p",
+              "franchise_prior_films_log1p",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "dir_first_film",
+              "dir_no_track_record",
+              "backfill_unavailable",
+              "dir_no_rating_history",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary"
+            ],
+            "train_metrics": {
+              "MAE": 0.4994919284016873,
+              "RMSE": 0.6422832510777519,
+              "R2": 0.3586198688335518
+            },
+            "test_metrics": {
+              "MAE": 0.5466586799133738,
+              "RMSE": 0.6884147033227042,
+              "R2": 0.15212330835552823
+            },
+            "validation": {
+              "MAE": 0.521887482759296,
+              "RMSE": 0.6673233270885213,
+              "R2": 0.3138872703696029
+            }
+          },
+          "Settings only": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "company_films_5yr_log1p",
+              "franchise_prior_films_log1p",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "dir_first_film",
+              "dir_no_track_record",
+              "backfill_unavailable",
+              "dir_no_rating_history",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary"
+            ],
+            "train_metrics": {
+              "MAE": 0.4979378403365843,
+              "RMSE": 0.6407182995411352,
+              "R2": 0.3617415632115928
+            },
+            "test_metrics": {
+              "MAE": 0.5486409093500723,
+              "RMSE": 0.6903417670376013,
+              "R2": 0.14736978032567016
+            },
+            "validation": {}
+          },
+          "Selected": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_films_log1p",
+              "dir_first_film",
+              "dir_no_track_record",
+              "dir_prior_rating_smoothed",
+              "dir_no_rating_history"
+            ],
+            "train_metrics": {
+              "MAE": 0.5022355614371343,
+              "RMSE": 0.6444253679809567,
+              "R2": 0.35433452486926365
+            },
+            "test_metrics": {
+              "MAE": 0.5500689496194321,
+              "RMSE": 0.6933857408955909,
+              "R2": 0.13983407488010036
+            },
+            "validation": {
+              "MAE": 0.517507637468968,
+              "RMSE": 0.6630931908623938,
+              "R2": 0.32254431355981356
+            }
+          },
+          "Before overlap trim": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "dir_first_film",
+              "dir_no_track_record",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_no_rating_history"
+            ],
+            "train_metrics": {
+              "MAE": 0.5010065495579569,
+              "RMSE": 0.6433080455890929,
+              "R2": 0.35657152894443345
+            },
+            "test_metrics": {
+              "MAE": 0.5527110379969971,
+              "RMSE": 0.6959496424208866,
+              "R2": 0.1334611197814265
+            },
+            "validation": {
+              "MAE": 0.5177831243572063,
+              "RMSE": 0.6631212017426119,
+              "R2": 0.32245767536955217
+            }
+          }
+        },
+        "overlap_review": {
+          "status": "Trim selected using chronological training validation only.",
+          "rules": {
+            "mae_tolerance": 0.002,
+            "hit_f1_tolerance": 0.005,
+            "macro_f1_tolerance": 0.01,
+            "precision_floor": null
+          },
+          "comparison": [
+            {
+              "Feature set": "+ Director history",
+              "Settings": "Reference",
+              "MAE": 0.517783124357,
+              "RMSE": 0.663121201743,
+              "R2": 0.32245767537,
+              "Score_std": 0.004802334231,
+              "Trim": "Before overlap trim",
+              "Predictors": 36,
+              "Removed": "None",
+              "Threshold": null,
+              "Threshold distance": 0,
+              "Stage": "Before overlap trim",
+              "Transformed inputs": 50.0,
+              "VIF >=10": 23.0,
+              "Maximum VIF": 664.627328370175
+            },
+            {
+              "Feature set": "+ Director history | Lean history + director count",
+              "Settings": "Initial settings",
+              "MAE": 0.517507637469,
+              "RMSE": 0.663093190862,
+              "R2": 0.32254431356,
+              "Score_std": 0.006094407593,
+              "Trim": "Lean history + director count",
+              "Predictors": 31,
+              "Removed": "n_genres, imdb_director_count, dir_years_active_log1p, dir_prior_known_films_log1p, dir_prior_rated_films_log1p",
+              "Threshold": null,
+              "Threshold distance": 0,
+              "Stage": "After overlap review",
+              "Transformed inputs": 45.0,
+              "VIF >=10": 3.0,
+              "Maximum VIF": 19.317098185307
+            }
+          ],
+          "candidate_count": 13
         }
       },
-      "Settings only": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "company_films_5yr_log1p",
-          "franchise_prior_films_log1p",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "dir_first_film",
-          "dir_no_track_record",
-          "backfill_unavailable",
-          "dir_no_rating_history",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary"
-        ],
-        "train_metrics": {
-          "MAE": 0.4979378403365843,
-          "RMSE": 0.6407182995411352,
-          "R2": 0.3617415632115928
+      "Ridge": {
+        "schema_version": 2,
+        "outcome_schema": "rating-v1",
+        "dependencies_sha256": {
+          "Modeling_scripts/helpers/financial_outcomes.py": "b13dc7645ed5de500ae05b2370ccda3a83b9bf00753d1b48b24d7e00fabee0a1",
+          "Modeling_scripts/helpers/model_diagnostics.py": "1cd1db1dea7dd80310a4663b8b1e5eb80d5429727e9e1ddcabf94c84650765fc",
+          "Modeling_scripts/helpers/overlap_review.py": "8522c493cd97ac52e742630d092d56affa9b8b74b89862ad46af60491dde165a",
+          "Modeling_scripts/helpers/model_workflow.py": "a6d1c67cfb56c305c6661ba8e3222f3dd788f447880f368cb7119e8326267171",
+          "Modeling_scripts/helpers/project_policy.py": "2c701aa227b444c8cb5750f1c9a3d89a43cf5017347df14caf820376d080d5fe"
         },
-        "test_metrics": {
-          "MAE": 0.5486409093500723,
-          "RMSE": 0.6903417670376013,
-          "R2": 0.14736978032567016
+        "created_utc": "2026-11-28T17:50:42.028337+00:00",
+        "task": "rating",
+        "model_key": "linear_model",
+        "notebook": "Modeling_scripts/rating_models/linear_model.ipynb",
+        "code_sha256": "34b7bd729ab9d8765c334f75b2b833ee556fdb57a9fee028164d762e3a7893f8",
+        "writer_sha256": "9613456cb95e1f752a25ef181af1b198a1519abfaf5e6a6caaf117a13a114dc9",
+        "dataset": "data/model_data_rating.csv",
+        "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
+        "cutoff": "2017-11-18",
+        "train_count": 9405,
+        "test_count": 3871,
+        "model_settings": {
+          "alpha": 10.0
         },
-        "validation": {}
-      },
-      "Selected": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_films_log1p",
-          "dir_first_film",
-          "dir_no_track_record",
-          "dir_prior_rating_smoothed",
-          "dir_no_rating_history"
-        ],
-        "train_metrics": {
-          "MAE": 0.5022355614371343,
-          "RMSE": 0.6444253679809567,
-          "R2": 0.35433452486926365
+        "parameter_grid": {
+          "preprocessor__numeric__polynomial__degree": [
+            1,
+            2
+          ],
+          "preprocessor__numeric__imputer__add_indicator": [
+            false,
+            true
+          ],
+          "regression__alpha": [
+            0.01,
+            0.1,
+            1.0,
+            10.0,
+            100.0,
+            1000.0,
+            10000.0
+          ]
         },
-        "test_metrics": {
-          "MAE": 0.5500689496194321,
-          "RMSE": 0.6933857408955909,
-          "R2": 0.13983407488010036
+        "selection_metric": "MAE",
+        "precision_goal": null,
+        "precision_requirement_met": null,
+        "baseline_test_metrics": {
+          "MAE": 0.6122964776728933,
+          "RMSE": 0.7745652437089054,
+          "R2": -0.07336747782025421
         },
-        "validation": {
-          "MAE": 0.517507637468968,
-          "RMSE": 0.6630931908623938,
-          "R2": 0.32254431355981356
+        "versions": {
+          "Original": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "company_films_5yr_log1p",
+              "franchise_prior_films_log1p",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "dir_first_film",
+              "dir_no_track_record",
+              "backfill_unavailable",
+              "dir_no_rating_history",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary"
+            ],
+            "train_metrics": {
+              "MAE": 0.49967346263306905,
+              "RMSE": 0.6423680102025919,
+              "R2": 0.3584505777753776
+            },
+            "test_metrics": {
+              "MAE": 0.5457334625618815,
+              "RMSE": 0.6870049023954898,
+              "R2": 0.15559247709257407
+            },
+            "validation": {
+              "MAE": 0.5208679397495294,
+              "RMSE": 0.6661459672861249,
+              "R2": 0.3163168244454702
+            }
+          },
+          "Settings only": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "company_films_5yr_log1p",
+              "franchise_prior_films_log1p",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "dir_first_film",
+              "dir_no_track_record",
+              "backfill_unavailable",
+              "dir_no_rating_history",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary"
+            ],
+            "train_metrics": {
+              "MAE": 0.49813412949159425,
+              "RMSE": 0.6408024379550885,
+              "R2": 0.36157392143002043
+            },
+            "test_metrics": {
+              "MAE": 0.5476665003672329,
+              "RMSE": 0.6888546903178984,
+              "R2": 0.15103915390206102
+            },
+            "validation": {}
+          },
+          "Selected": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_films_log1p",
+              "dir_first_film",
+              "dir_no_track_record",
+              "dir_prior_rating_smoothed",
+              "dir_no_rating_history",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "backfill_unavailable"
+            ],
+            "train_metrics": {
+              "MAE": 0.4847283668324015,
+              "RMSE": 0.6230840556903007,
+              "R2": 0.3963911700031396
+            },
+            "test_metrics": {
+              "MAE": 0.49849505600028426,
+              "RMSE": 0.6394740758794716,
+              "R2": 0.2683922329403111
+            },
+            "validation": {
+              "MAE": 0.5077218895180928,
+              "RMSE": 0.6561989497753254,
+              "R2": 0.3359931346425811
+            }
+          },
+          "Before overlap trim": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "dir_first_film",
+              "dir_no_track_record",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_no_rating_history",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "backfill_unavailable"
+            ],
+            "train_metrics": {
+              "MAE": 0.4853370443468602,
+              "RMSE": 0.6232081887081242,
+              "R2": 0.39615063985746246
+            },
+            "test_metrics": {
+              "MAE": 0.49792516506773116,
+              "RMSE": 0.6365939682181839,
+              "R2": 0.27496752392454016
+            },
+            "validation": {
+              "MAE": 0.5168887065366813,
+              "RMSE": 0.6977512958753462,
+              "R2": 0.2485193161926531
+            }
+          }
+        },
+        "overlap_review": {
+          "status": "Trim selected using chronological training validation only.",
+          "rules": {
+            "mae_tolerance": 0.002,
+            "hit_f1_tolerance": 0.005,
+            "macro_f1_tolerance": 0.01,
+            "precision_floor": null
+          },
+          "comparison": [
+            {
+              "Feature set": "+ Actor history",
+              "Settings": "Reference",
+              "MAE": 0.516888706537,
+              "RMSE": 0.697751295875,
+              "R2": 0.248519316193,
+              "Score_std": 0.017248158526,
+              "Trim": "Before overlap trim",
+              "Predictors": 38,
+              "Removed": "None",
+              "Threshold": null,
+              "Threshold distance": 0,
+              "Stage": "Before overlap trim",
+              "Transformed inputs": 130.0,
+              "VIF >=10": 52.0,
+              "Maximum VIF": 682.744703467882
+            },
+            {
+              "Feature set": "+ Actor history | Lean history + director count",
+              "Settings": "Candidate 24",
+              "MAE": 0.507721889518,
+              "RMSE": 0.656198949775,
+              "R2": 0.335993134643,
+              "Score_std": 0.020611287724,
+              "Trim": "Lean history + director count",
+              "Predictors": 33,
+              "Removed": "n_genres, imdb_director_count, dir_years_active_log1p, dir_prior_known_films_log1p, dir_prior_rated_films_log1p",
+              "Threshold": null,
+              "Threshold distance": 0,
+              "Stage": "After overlap review",
+              "Transformed inputs": 86.0,
+              "VIF >=10": 4.0,
+              "Maximum VIF": 19.730550287296
+            }
+          ],
+          "candidate_count": 85
         }
       },
-      "Before overlap trim": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "dir_first_film",
-          "dir_no_track_record",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_no_rating_history"
-        ],
-        "train_metrics": {
-          "MAE": 0.5010065495579569,
-          "RMSE": 0.6433080455890929,
-          "R2": 0.35657152894443345
+      "Lasso": {
+        "schema_version": 2,
+        "outcome_schema": "rating-v1",
+        "dependencies_sha256": {
+          "Modeling_scripts/helpers/financial_outcomes.py": "b13dc7645ed5de500ae05b2370ccda3a83b9bf00753d1b48b24d7e00fabee0a1",
+          "Modeling_scripts/helpers/model_diagnostics.py": "1cd1db1dea7dd80310a4663b8b1e5eb80d5429727e9e1ddcabf94c84650765fc",
+          "Modeling_scripts/helpers/overlap_review.py": "8522c493cd97ac52e742630d092d56affa9b8b74b89862ad46af60491dde165a",
+          "Modeling_scripts/helpers/model_workflow.py": "a6d1c67cfb56c305c6661ba8e3222f3dd788f447880f368cb7119e8326267171",
+          "Modeling_scripts/helpers/project_policy.py": "2c701aa227b444c8cb5750f1c9a3d89a43cf5017347df14caf820376d080d5fe"
         },
-        "test_metrics": {
-          "MAE": 0.5527110379969971,
-          "RMSE": 0.6959496424208866,
-          "R2": 0.1334611197814265
+        "created_utc": "2026-11-28T17:50:42.138025+00:00",
+        "task": "rating",
+        "model_key": "linear_model",
+        "notebook": "Modeling_scripts/rating_models/linear_model.ipynb",
+        "code_sha256": "34b7bd729ab9d8765c334f75b2b833ee556fdb57a9fee028164d762e3a7893f8",
+        "writer_sha256": "9613456cb95e1f752a25ef181af1b198a1519abfaf5e6a6caaf117a13a114dc9",
+        "dataset": "data/model_data_rating.csv",
+        "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
+        "cutoff": "2017-11-18",
+        "train_count": 9405,
+        "test_count": 3871,
+        "model_settings": {
+          "alpha": 0.01,
+          "max_iter": 50000,
+          "tol": 0.0001,
+          "precompute": true
         },
-        "validation": {
-          "MAE": 0.5177831243572063,
-          "RMSE": 0.6631212017426119,
-          "R2": 0.32245767536955217
+        "parameter_grid": {
+          "preprocessor__numeric__polynomial__degree": [
+            1,
+            2
+          ],
+          "regression__alpha": [
+            0.001,
+            0.003,
+            0.01,
+            0.03,
+            0.1
+          ]
+        },
+        "selection_metric": "MAE",
+        "precision_goal": null,
+        "precision_requirement_met": null,
+        "baseline_test_metrics": {
+          "MAE": 0.6122964776728933,
+          "RMSE": 0.7745652437089054,
+          "R2": -0.07336747782025421
+        },
+        "versions": {
+          "Original": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "company_films_5yr_log1p",
+              "franchise_prior_films_log1p",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "dir_first_film",
+              "dir_no_track_record",
+              "backfill_unavailable",
+              "dir_no_rating_history",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary"
+            ],
+            "train_metrics": {
+              "MAE": 0.5130003538545717,
+              "RMSE": 0.6571245385094026,
+              "R2": 0.3286365743529832
+            },
+            "test_metrics": {
+              "MAE": 0.5314195424143474,
+              "RMSE": 0.671728291358206,
+              "R2": 0.1927283492384434
+            },
+            "validation": {
+              "MAE": 0.5243813858035057,
+              "RMSE": 0.6720184617462697,
+              "R2": 0.3042615859224827
+            }
+          },
+          "Settings only": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "company_films_5yr_log1p",
+              "franchise_prior_films_log1p",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "dir_first_film",
+              "dir_no_track_record",
+              "backfill_unavailable",
+              "dir_no_rating_history",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary"
+            ],
+            "train_metrics": {
+              "MAE": 0.485043740718093,
+              "RMSE": 0.6220369264910749,
+              "R2": 0.39841826513142176
+            },
+            "test_metrics": {
+              "MAE": 0.49550925733677326,
+              "RMSE": 0.6313812482620677,
+              "R2": 0.2867926990297073
+            },
+            "validation": {}
+          },
+          "Selected": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_films_log1p",
+              "dir_first_film",
+              "dir_no_track_record",
+              "dir_prior_rating_smoothed",
+              "dir_no_rating_history",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "backfill_unavailable"
+            ],
+            "train_metrics": {
+              "MAE": 0.49099410379502684,
+              "RMSE": 0.6293589452196541,
+              "R2": 0.3841724317201728
+            },
+            "test_metrics": {
+              "MAE": 0.4963226506233389,
+              "RMSE": 0.6330952790997445,
+              "R2": 0.282915109584188
+            },
+            "validation": {
+              "MAE": 0.5061347587702877,
+              "RMSE": 0.6488988168465046,
+              "R2": 0.35106015900556803
+            }
+          },
+          "Before overlap trim": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "dir_first_film",
+              "dir_no_track_record",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_no_rating_history",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "backfill_unavailable"
+            ],
+            "train_metrics": {
+              "MAE": 0.4876671071534616,
+              "RMSE": 0.6258009800285396,
+              "R2": 0.39111568595440216
+            },
+            "test_metrics": {
+              "MAE": 0.49432620449826814,
+              "RMSE": 0.6305353778422151,
+              "R2": 0.28870240682904824
+            },
+            "validation": {
+              "MAE": 0.5086214276886669,
+              "RMSE": 0.6612852678019269,
+              "R2": 0.32609597441954974
+            }
+          }
+        },
+        "overlap_review": {
+          "status": "Trim selected using chronological training validation only.",
+          "rules": {
+            "mae_tolerance": 0.002,
+            "hit_f1_tolerance": 0.005,
+            "macro_f1_tolerance": 0.01,
+            "precision_floor": null
+          },
+          "comparison": [
+            {
+              "Feature set": "+ Actor history",
+              "Settings": "Reference",
+              "MAE": 0.508621427689,
+              "RMSE": 0.661285267802,
+              "R2": 0.32609597442,
+              "Score_std": 0.015538412206,
+              "Trim": "Before overlap trim",
+              "Predictors": 38,
+              "Removed": "None",
+              "Threshold": null,
+              "Threshold distance": 0,
+              "Stage": "Before overlap trim",
+              "Transformed inputs": 130.0,
+              "VIF >=10": 52.0,
+              "Maximum VIF": 682.744703467882
+            },
+            {
+              "Feature set": "+ Actor history | Lean history + director count",
+              "Settings": "Candidate 06",
+              "MAE": 0.50613475877,
+              "RMSE": 0.648898816847,
+              "R2": 0.351060159006,
+              "Score_std": 0.013311783371,
+              "Trim": "Lean history + director count",
+              "Predictors": 33,
+              "Removed": "n_genres, imdb_director_count, dir_years_active_log1p, dir_prior_known_films_log1p, dir_prior_rated_films_log1p",
+              "Threshold": null,
+              "Threshold distance": 0,
+              "Stage": "After overlap review",
+              "Transformed inputs": 75.0,
+              "VIF >=10": 3.0,
+              "Maximum VIF": 19.584417069596
+            }
+          ],
+          "candidate_count": 31
+        }
+      },
+      "Elastic Net": {
+        "schema_version": 2,
+        "outcome_schema": "rating-v1",
+        "dependencies_sha256": {
+          "Modeling_scripts/helpers/financial_outcomes.py": "b13dc7645ed5de500ae05b2370ccda3a83b9bf00753d1b48b24d7e00fabee0a1",
+          "Modeling_scripts/helpers/model_diagnostics.py": "1cd1db1dea7dd80310a4663b8b1e5eb80d5429727e9e1ddcabf94c84650765fc",
+          "Modeling_scripts/helpers/overlap_review.py": "8522c493cd97ac52e742630d092d56affa9b8b74b89862ad46af60491dde165a",
+          "Modeling_scripts/helpers/model_workflow.py": "a6d1c67cfb56c305c6661ba8e3222f3dd788f447880f368cb7119e8326267171",
+          "Modeling_scripts/helpers/project_policy.py": "2c701aa227b444c8cb5750f1c9a3d89a43cf5017347df14caf820376d080d5fe"
+        },
+        "created_utc": "2026-11-28T17:50:42.391823+00:00",
+        "task": "rating",
+        "model_key": "linear_model",
+        "notebook": "Modeling_scripts/rating_models/linear_model.ipynb",
+        "code_sha256": "34b7bd729ab9d8765c334f75b2b833ee556fdb57a9fee028164d762e3a7893f8",
+        "writer_sha256": "9613456cb95e1f752a25ef181af1b198a1519abfaf5e6a6caaf117a13a114dc9",
+        "dataset": "data/model_data_rating.csv",
+        "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
+        "cutoff": "2017-11-18",
+        "train_count": 9405,
+        "test_count": 3871,
+        "model_settings": {
+          "alpha": 0.01,
+          "max_iter": 50000,
+          "tol": 0.0001,
+          "precompute": true,
+          "l1_ratio": 0.5
+        },
+        "parameter_grid": {
+          "preprocessor__numeric__polynomial__degree": [
+            1,
+            2
+          ],
+          "regression__alpha": [
+            0.001,
+            0.003,
+            0.01,
+            0.03,
+            0.1
+          ],
+          "regression__l1_ratio": [
+            0.05,
+            0.2,
+            0.5,
+            0.8
+          ]
+        },
+        "selection_metric": "MAE",
+        "precision_goal": null,
+        "precision_requirement_met": null,
+        "baseline_test_metrics": {
+          "MAE": 0.6122964776728933,
+          "RMSE": 0.7745652437089054,
+          "R2": -0.07336747782025421
+        },
+        "versions": {
+          "Original": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "company_films_5yr_log1p",
+              "franchise_prior_films_log1p",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "dir_first_film",
+              "dir_no_track_record",
+              "backfill_unavailable",
+              "dir_no_rating_history",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary"
+            ],
+            "train_metrics": {
+              "MAE": 0.5073120991555685,
+              "RMSE": 0.6507100899571683,
+              "R2": 0.3416794834244521
+            },
+            "test_metrics": {
+              "MAE": 0.5367599475417754,
+              "RMSE": 0.676743366519066,
+              "R2": 0.1806292875622324
+            },
+            "validation": {
+              "MAE": 0.5200795255755577,
+              "RMSE": 0.6655182735595861,
+              "R2": 0.31764596066108525
+            }
+          },
+          "Settings only": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "company_films_5yr_log1p",
+              "franchise_prior_films_log1p",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "dir_first_film",
+              "dir_no_track_record",
+              "backfill_unavailable",
+              "dir_no_rating_history",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary"
+            ],
+            "train_metrics": {
+              "MAE": 0.4957064656716067,
+              "RMSE": 0.6344705526530123,
+              "R2": 0.37412839507001405
+            },
+            "test_metrics": {
+              "MAE": 0.4972188884549645,
+              "RMSE": 0.6330113165112627,
+              "R2": 0.2831052999490965
+            },
+            "validation": {}
+          },
+          "Selected": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_films_log1p",
+              "dir_first_film",
+              "dir_no_track_record",
+              "dir_prior_rating_smoothed",
+              "dir_no_rating_history",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "backfill_unavailable"
+            ],
+            "train_metrics": {
+              "MAE": 0.4904204297138819,
+              "RMSE": 0.6286708586924135,
+              "R2": 0.38551828058529836
+            },
+            "test_metrics": {
+              "MAE": 0.4970634366467681,
+              "RMSE": 0.6341441071282358,
+              "R2": 0.2805371998278424
+            },
+            "validation": {
+              "MAE": 0.5062189713410952,
+              "RMSE": 0.6491848331985126,
+              "R2": 0.35046635152297884
+            }
+          },
+          "Before overlap trim": {
+            "threshold": null,
+            "features": [
+              "runtime",
+              "log_budget",
+              "release_year",
+              "n_genres",
+              "imdb_director_count",
+              "us_certification",
+              "release_month",
+              "is_sequel",
+              "is_english",
+              "genre_drama",
+              "genre_comedy",
+              "genre_thriller",
+              "genre_action",
+              "genre_adventure",
+              "genre_crime",
+              "genre_romance",
+              "genre_horror",
+              "genre_science_fiction",
+              "genre_family",
+              "genre_fantasy",
+              "genre_mystery",
+              "genre_animation",
+              "genre_history",
+              "genre_war",
+              "genre_music",
+              "genre_western",
+              "genre_documentary",
+              "dir_prior_success_rate_smoothed",
+              "dir_prior_films_log1p",
+              "dir_years_active_log1p",
+              "dir_prior_known_films_log1p",
+              "dir_first_film",
+              "dir_no_track_record",
+              "dir_prior_rating_smoothed",
+              "dir_prior_rated_films_log1p",
+              "dir_no_rating_history",
+              "lead_actor_films_5yr_backfilled_log1p",
+              "backfill_unavailable"
+            ],
+            "train_metrics": {
+              "MAE": 0.48669343911701723,
+              "RMSE": 0.6246489518685858,
+              "R2": 0.3933553955486294
+            },
+            "test_metrics": {
+              "MAE": 0.49485484754901027,
+              "RMSE": 0.6315701796941576,
+              "R2": 0.2863658018493497
+            },
+            "validation": {
+              "MAE": 0.5093469770235622,
+              "RMSE": 0.6663007912506161,
+              "R2": 0.31579925513955576
+            }
+          }
+        },
+        "overlap_review": {
+          "status": "Trim selected using chronological training validation only.",
+          "rules": {
+            "mae_tolerance": 0.002,
+            "hit_f1_tolerance": 0.005,
+            "macro_f1_tolerance": 0.01,
+            "precision_floor": null
+          },
+          "comparison": [
+            {
+              "Feature set": "+ Actor history",
+              "Settings": "Reference",
+              "MAE": 0.509346977024,
+              "RMSE": 0.666300791251,
+              "R2": 0.31579925514,
+              "Score_std": 0.016717542575,
+              "Trim": "Before overlap trim",
+              "Predictors": 38,
+              "Removed": "None",
+              "Threshold": null,
+              "Threshold distance": 0,
+              "Stage": "Before overlap trim",
+              "Transformed inputs": 130.0,
+              "VIF >=10": 52.0,
+              "Maximum VIF": 682.744703467882
+            },
+            {
+              "Feature set": "+ Actor history | Lean history + director count",
+              "Settings": "Candidate 27",
+              "MAE": 0.506218971341,
+              "RMSE": 0.649184833199,
+              "R2": 0.350466351523,
+              "Score_std": 0.013747439097,
+              "Trim": "Lean history + director count",
+              "Predictors": 33,
+              "Removed": "n_genres, imdb_director_count, dir_years_active_log1p, dir_prior_known_films_log1p, dir_prior_rated_films_log1p",
+              "Threshold": null,
+              "Threshold distance": 0,
+              "Stage": "After overlap review",
+              "Transformed inputs": 75.0,
+              "VIF >=10": 3.0,
+              "Maximum VIF": 19.584417069596
+            }
+          ],
+          "candidate_count": 121
         }
       }
-    },
-    "overlap_review": {
-      "status": "Trim selected using chronological training validation only.",
-      "rules": {
-        "mae_tolerance": 0.002,
-        "hit_f1_tolerance": 0.005,
-        "macro_f1_tolerance": 0.01,
-        "precision_floor": null
-      },
-      "comparison": [
-        {
-          "Feature set": "+ Director history",
-          "Settings": "Reference",
-          "MAE": 0.517783124357,
-          "RMSE": 0.663121201743,
-          "R2": 0.32245767537,
-          "Score_std": 0.004802334231,
-          "Trim": "Before overlap trim",
-          "Predictors": 36,
-          "Removed": "None",
-          "Threshold": null,
-          "Threshold distance": 0,
-          "Stage": "Before overlap trim",
-          "Transformed inputs": 50.0,
-          "VIF >=10": 23.0,
-          "Maximum VIF": 664.627328370175
-        },
-        {
-          "Feature set": "+ Director history | Lean history + director count",
-          "Settings": "Initial settings",
-          "MAE": 0.517507637469,
-          "RMSE": 0.663093190862,
-          "R2": 0.32254431356,
-          "Score_std": 0.006094407593,
-          "Trim": "Lean history + director count",
-          "Predictors": 31,
-          "Removed": "n_genres, imdb_director_count, dir_years_active_log1p, dir_prior_known_films_log1p, dir_prior_rated_films_log1p",
-          "Threshold": null,
-          "Threshold distance": 0,
-          "Stage": "After overlap review",
-          "Transformed inputs": 45.0,
-          "VIF >=10": 3.0,
-          "Maximum VIF": 19.317098185307
-        }
-      ],
-      "candidate_count": 13
     },
     "cohort_id": "5412058bc997"
   },
@@ -2296,334 +2949,6 @@
         }
       ],
       "candidate_count": 7
-    },
-    "cohort_id": "5412058bc997"
-  },
-  "rating/ridge_model": {
-    "schema_version": 2,
-    "outcome_schema": "rating-v1",
-    "dependencies_sha256": {
-      "Modeling_scripts/helpers/financial_outcomes.py": "b13dc7645ed5de500ae05b2370ccda3a83b9bf00753d1b48b24d7e00fabee0a1",
-      "Modeling_scripts/helpers/model_diagnostics.py": "1cd1db1dea7dd80310a4663b8b1e5eb80d5429727e9e1ddcabf94c84650765fc",
-      "Modeling_scripts/helpers/overlap_review.py": "8522c493cd97ac52e742630d092d56affa9b8b74b89862ad46af60491dde165a",
-      "Modeling_scripts/helpers/model_workflow.py": "a6d1c67cfb56c305c6661ba8e3222f3dd788f447880f368cb7119e8326267171",
-      "Modeling_scripts/helpers/project_policy.py": "2c701aa227b444c8cb5750f1c9a3d89a43cf5017347df14caf820376d080d5fe"
-    },
-    "created_utc": "2026-11-16T14:40:01.503524+00:00",
-    "task": "rating",
-    "model_key": "ridge_model",
-    "notebook": "Modeling_scripts/rating_models/ridge_model.ipynb",
-    "code_sha256": "2108707e208e0e885f30d7ed24d0c9d8987d2496e09e68b0bd265dd2ba5a63bf",
-    "writer_sha256": "9613456cb95e1f752a25ef181af1b198a1519abfaf5e6a6caaf117a13a114dc9",
-    "dataset": "data/model_data_rating.csv",
-    "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
-    "cutoff": "2017-11-18",
-    "train_count": 9405,
-    "test_count": 3871,
-    "model_settings": {
-      "alpha": 10.0
-    },
-    "parameter_grid": {
-      "preprocessor__numeric__polynomial__degree": [
-        1,
-        2
-      ],
-      "preprocessor__numeric__imputer__add_indicator": [
-        false,
-        true
-      ],
-      "regression__alpha": [
-        0.01,
-        0.1,
-        1.0,
-        10.0,
-        100.0,
-        1000.0,
-        10000.0
-      ]
-    },
-    "selection_metric": "MAE",
-    "precision_goal": null,
-    "precision_requirement_met": null,
-    "baseline_test_metrics": {
-      "MAE": 0.6122964776728933,
-      "RMSE": 0.7745652437089054,
-      "R2": -0.07336747782025421
-    },
-    "versions": {
-      "Original": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "company_films_5yr_log1p",
-          "franchise_prior_films_log1p",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "dir_first_film",
-          "dir_no_track_record",
-          "backfill_unavailable",
-          "dir_no_rating_history",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary"
-        ],
-        "train_metrics": {
-          "MAE": 0.49967346263306905,
-          "RMSE": 0.6423680102025919,
-          "R2": 0.3584505777753776
-        },
-        "test_metrics": {
-          "MAE": 0.5457334625618815,
-          "RMSE": 0.6870049023954898,
-          "R2": 0.15559247709257407
-        },
-        "validation": {
-          "MAE": 0.5208679397495294,
-          "RMSE": 0.6661459672861249,
-          "R2": 0.3163168244454702
-        }
-      },
-      "Settings only": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "company_films_5yr_log1p",
-          "franchise_prior_films_log1p",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "dir_first_film",
-          "dir_no_track_record",
-          "backfill_unavailable",
-          "dir_no_rating_history",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary"
-        ],
-        "train_metrics": {
-          "MAE": 0.49813412949159425,
-          "RMSE": 0.6408024379550885,
-          "R2": 0.36157392143002043
-        },
-        "test_metrics": {
-          "MAE": 0.5476665003672329,
-          "RMSE": 0.6888546903178984,
-          "R2": 0.15103915390206102
-        },
-        "validation": {}
-      },
-      "Selected": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_films_log1p",
-          "dir_first_film",
-          "dir_no_track_record",
-          "dir_prior_rating_smoothed",
-          "dir_no_rating_history",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "backfill_unavailable"
-        ],
-        "train_metrics": {
-          "MAE": 0.4847283668324015,
-          "RMSE": 0.6230840556903007,
-          "R2": 0.3963911700031396
-        },
-        "test_metrics": {
-          "MAE": 0.49849505600028426,
-          "RMSE": 0.6394740758794716,
-          "R2": 0.2683922329403111
-        },
-        "validation": {
-          "MAE": 0.5077218895180928,
-          "RMSE": 0.6561989497753254,
-          "R2": 0.3359931346425811
-        }
-      },
-      "Before overlap trim": {
-        "threshold": null,
-        "features": [
-          "runtime",
-          "log_budget",
-          "release_year",
-          "n_genres",
-          "imdb_director_count",
-          "us_certification",
-          "release_month",
-          "is_sequel",
-          "is_english",
-          "genre_drama",
-          "genre_comedy",
-          "genre_thriller",
-          "genre_action",
-          "genre_adventure",
-          "genre_crime",
-          "genre_romance",
-          "genre_horror",
-          "genre_science_fiction",
-          "genre_family",
-          "genre_fantasy",
-          "genre_mystery",
-          "genre_animation",
-          "genre_history",
-          "genre_war",
-          "genre_music",
-          "genre_western",
-          "genre_documentary",
-          "dir_prior_success_rate_smoothed",
-          "dir_prior_films_log1p",
-          "dir_years_active_log1p",
-          "dir_prior_known_films_log1p",
-          "dir_first_film",
-          "dir_no_track_record",
-          "dir_prior_rating_smoothed",
-          "dir_prior_rated_films_log1p",
-          "dir_no_rating_history",
-          "lead_actor_films_5yr_backfilled_log1p",
-          "backfill_unavailable"
-        ],
-        "train_metrics": {
-          "MAE": 0.48533704434686026,
-          "RMSE": 0.6232081887081242,
-          "R2": 0.39615063985746246
-        },
-        "test_metrics": {
-          "MAE": 0.49792516506773116,
-          "RMSE": 0.6365939682181839,
-          "R2": 0.27496752392454016
-        },
-        "validation": {
-          "MAE": 0.5168887065366813,
-          "RMSE": 0.6977512958753462,
-          "R2": 0.24851931619265322
-        }
-      }
-    },
-    "overlap_review": {
-      "status": "Trim selected using chronological training validation only.",
-      "rules": {
-        "mae_tolerance": 0.002,
-        "hit_f1_tolerance": 0.005,
-        "macro_f1_tolerance": 0.01,
-        "precision_floor": null
-      },
-      "comparison": [
-        {
-          "Feature set": "+ Actor history",
-          "Settings": "Reference",
-          "MAE": 0.516888706537,
-          "RMSE": 0.697751295875,
-          "R2": 0.248519316193,
-          "Score_std": 0.017248158526,
-          "Trim": "Before overlap trim",
-          "Predictors": 38,
-          "Removed": "None",
-          "Threshold": null,
-          "Threshold distance": 0,
-          "Stage": "Before overlap trim",
-          "Transformed inputs": 130.0,
-          "VIF >=10": 52.0,
-          "Maximum VIF": 682.744703467878
-        },
-        {
-          "Feature set": "+ Actor history | Lean history + director count",
-          "Settings": "Candidate 24",
-          "MAE": 0.507721889518,
-          "RMSE": 0.656198949775,
-          "R2": 0.335993134643,
-          "Score_std": 0.020611287724,
-          "Trim": "Lean history + director count",
-          "Predictors": 33,
-          "Removed": "n_genres, imdb_director_count, dir_years_active_log1p, dir_prior_known_films_log1p, dir_prior_rated_films_log1p",
-          "Threshold": null,
-          "Threshold distance": 0,
-          "Stage": "After overlap review",
-          "Transformed inputs": 86.0,
-          "VIF >=10": 4.0,
-          "Maximum VIF": 19.730550287296
-        }
-      ],
-      "candidate_count": 85
     },
     "cohort_id": "5412058bc997"
   },

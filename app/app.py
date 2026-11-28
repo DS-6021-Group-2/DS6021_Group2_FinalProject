@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import importlib
 import app.model_utils
 importlib.reload(app.model_utils)
-from app.model_utils import CLASS_LABELS, SUCCESS_MIN_VALIDATION_PRECISION, ROOT, LABELS, load_movie_catalog, load_comparisons, load_prediction_models, predict_movie
+from app.model_utils import CLASS_LABELS, SUCCESS_MIN_VALIDATION_PRECISION, ROOT, LABELS, VARIANTS, load_movie_catalog, load_comparisons, load_prediction_models, predict_movie
 
 st.set_page_config(page_title='Movie Potential | DS 6021', page_icon='🎬', layout='wide')
 st.markdown('''<style>
@@ -49,6 +49,8 @@ try:
     rating_meta = prediction_metadata['rating']
     rating_key = rating_meta.get('model_key', Path(rating_meta['notebook']).stem)
     rating_name = LABELS.get(rating_key, rating_key.replace('_', ' ').title())
+    if rating_meta.get('selected_variant'):
+        rating_name = rating_meta['selected_variant'] + ' regression'
     rating_params = rating_meta['selected_parameters']
     degree = rating_params.get('preprocessor__numeric__polynomial__degree', 1)
     rating_details = 'Quadratic features' if degree == 2 else 'Linear features'
@@ -165,6 +167,15 @@ with compare_tab:
             st.bar_chart(filtered, x='Model', y=metric, color='Type', horizontal=True,
                          x_label='Model', y_label='R²' if metric == 'R2' else metric)
         st.caption('Baseline = a model that ignores every feature and always predicts the training mean rating (ratings) or the most common class (success). Tuned model = the final validation-selected version of each model (and hit threshold for success).')
+        if task == 'rating':
+            with st.expander('Linear model variants: OLS, Ridge, Lasso, Elastic Net'):
+                st.write('One notebook compares four linear variants on identical chronological folds. The lowest validation MAE selects the family winner used above and in Movie Predictions.')
+                version = st.selectbox('Linear comparison version', list(VARIANTS.values()),
+                                       index=list(VARIANTS.values()).index('Validation-selected'), key='linear_version')
+                members = in_cohort.loc[in_cohort.Version.eq('Linear variant · ' + version)]
+                st.dataframe(members[['Model', 'Validation MAE', 'MAE', 'RMSE', 'R2', 'Family winner']].rename(columns={'R2': 'R²'}),
+                             hide_index=True, width='stretch')
+                st.caption('Family winner is selected from the final validation scores. Test scores do not choose it. Settings-only validation MAE is unavailable in the saved reports.')
         if not unavailable.empty:
             st.warning('Some models have unavailable results; they remain listed here.')
             st.dataframe(unavailable[['Model', 'Status']], hide_index=True, width='stretch')

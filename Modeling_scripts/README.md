@@ -4,7 +4,7 @@ There are **two different prediction tasks**. Choose the folder that matches you
 
 | Task | Target | Dataset | Start with |
 |---|---|---|---|
-| Predict a viewer rating | `vote_average` | `model_data_rating.csv` — 13,276 movies | [Linear regression](rating_models/linear_model.ipynb) |
+| Predict a viewer rating | `vote_average` | `model_data_rating.csv` — 13,276 movies | [Linear models](rating_models/linear_model.ipynb) |
 | Predict bust / moderate / hit | `success` (0, 1, 2) | `model_data_success.csv` — 6,919 movies | [Logistic regression](success_models/logistic_regression.ipynb) |
 
 Use **`ds6001`**, run each notebook from its own subfolder, and run cells from top to bottom. Model notebooks read the saved data; they do not overwrite CSVs.
@@ -67,3 +67,5 @@ The shared [director-history experiment](../Data_visualization/history_feature_c
 Shared Python code lives in [helpers/](helpers/README.md). Verification scripts live in [tests/](../tests/README.md).
 
 Merasia's expanded gradient-boosting grids were tested in both notebooks. Rating Gradient Boosting uses her 432-candidate grid, which won on validation MAE; success Gradient Boosting keeps the compact grid, which beat her 54-candidate grid on validation hit F1. Her rating feature-importance view is available with `SHOW_FEATURE_IMPORTANCE`. The merge preserves canonical datasets, three-class labels, shared goals, and the removed legacy models' absence.
+
+The rating [linear notebook](rating_models/linear_model.ipynb) combines OLS, Ridge, Lasso and Elastic Net. Edit their grids in `LINEAR_VARIANTS`; the lowest validation MAE chooses the family winner. All four variants remain in the saved report, visualization charts and app comparison. There are five rating notebooks and five success notebooks.

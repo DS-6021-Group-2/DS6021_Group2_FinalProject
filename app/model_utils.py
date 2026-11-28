@@ -15,9 +15,7 @@ sys.path.insert(0, str(ROOT / 'Modeling_scripts' / 'helpers'))
 from financial_outcomes import CLASS_LABELS, class_probabilities, predict_classes
 from project_policy import SUCCESS_MIN_VALIDATION_PRECISION
 LABELS = {
-    'linear_model': 'Linear regression',
-    'lasso_model': 'Lasso regression', 'elastic_net_model': 'Elastic net regression',
-    'ridge_model': 'Ridge regression',
+    'linear_model': 'Linear models',
     'random_forest': 'Random Forest', 'gradient_boosting': 'Gradient Boosting',
     'knn': 'KNN', 'knn_pca': 'KNN + PCA', 'logistic_regression': 'Logistic regression',
 }
@@ -74,6 +72,16 @@ def load_comparisons():
                     raise ValueError('Packaged shared helpers are stale.')
                 if task == 'success' and report.get('outcome_schema') != 'bust-moderate-hit-v1':
                     raise ValueError('Binary scores cannot be used for the three-class task.')
+                if 'linear_variants' in report:
+                    members = report['linear_variants']
+                    winner = min(members, key=lambda name: members[name]['versions']['Selected']['validation']['MAE'])
+                    if winner != report['selected_variant'] or report['versions'] != members[winner]['versions']:
+                        raise ValueError('Linear-family selection disagrees with validation results.')
+                    label = f'Linear model ({winner})'
+                    for member in members.values():
+                        for field in ['notebook', 'code_sha256', 'dataset_sha256', 'dependencies_sha256', 'writer_sha256']:
+                            if member[field] != report[field]:
+                                raise ValueError('Linear variant provenance differs from its family.')
                 if 'cohort_id' in report:
                     cohort = report['cohort_id']
                 else:
@@ -93,6 +101,15 @@ def load_comparisons():
                                  **result['test_metrics']})
                 rows.append({'Task': task, 'Model': label, 'Version': 'Baseline', 'Cohort': cohort,
                              'Threshold': None, **report['baseline_test_metrics']})
+                for name, member in report.get('linear_variants', {}).items():
+                    for variant, result in member['versions'].items():
+                        if variant in VARIANTS:
+                            rows.append({'Task': task, 'Model': name,
+                                         'Version': 'Linear variant · ' + VARIANTS[variant],
+                                         'Cohort': cohort, 'Threshold': None,
+                                         'Validation MAE': result['validation'].get('MAE'),
+                                         'Family winner': name == report['selected_variant'],
+                                         **result['test_metrics']})
                 status = 'Verified saved results'
             except FileNotFoundError:
                 status = 'Results unavailable — no saved report'
@@ -103,7 +120,7 @@ def load_comparisons():
     return pd.DataFrame(rows), pd.DataFrame(statuses), cohorts
 
 
-def load_prediction_models():
+def load_prediction_models(tasks=None):
     """Load only our packaged estimators after validating provenance and versions."""
     import joblib
     import sklearn
@@ -114,6 +131,8 @@ def load_prediction_models():
         raise ValueError('Installed scikit-learn differs from the exported models. Use requirements.txt.')
     models = {}
     for task, meta in manifest['models'].items():
+        if tasks is not None and task not in tasks:
+            continue
         path = artifacts / meta['artifact']
         if path.parent != artifacts or hashlib.sha256(path.read_bytes()).hexdigest() != meta['artifact_sha256']:
             raise ValueError(f'{task} model artifact does not match its manifest.')
@@ -124,6 +143,10 @@ def load_prediction_models():
                 raise ValueError('Model helpers changed since export.')
         if task == 'success' and meta.get('outcome_schema') != 'bust-moderate-hit-v1':
             raise ValueError('Re-export the three-class financial model.')
+        if task == 'rating':
+            comparison = json.loads((artifacts / 'comparisons.json').read_text())['rating/linear_model']
+            if meta.get('selected_variant') != comparison.get('selected_variant'):
+                raise ValueError('Rating artifact differs from the selected linear variant.')
         nb = nbformat.read(ROOT / meta['notebook'], as_version=4)
         code = [c.source for c in nb.cells if c.cell_type == 'code']
         if hashlib.sha256(json.dumps(code, ensure_ascii=False).encode()).hexdigest() != meta['code_sha256']:

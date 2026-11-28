@@ -32,13 +32,13 @@ def export(rating_only=False):
     if rating_only:
         # Verify and retain the existing success pipeline without fitting it again.
         from app.model_utils import load_prediction_models
-        load_prediction_models()
+        load_prediction_models(tasks=['success'])
         manifest = json.loads((ARTIFACTS / 'manifest.json').read_text())
     else:
         manifest = {'sklearn_version': sklearn.__version__, 'python_version': platform.python_version(), 'models': {}}
     ARTIFACTS.mkdir(exist_ok=True)
     original_cwd = Path.cwd()
-    selections = [('rating', 'lasso_model')]
+    selections = [('rating', 'linear_model')]
     if not rating_only:
         selections.append(('success', 'logistic_regression'))
     for task, key in selections:
@@ -81,6 +81,7 @@ def export(rating_only=False):
         joblib.dump(model, file, compress=3)
         manifest['models'][task] = {
             'model_key': key,
+            'selected_variant': reference.get('selected_variant'),
             'outcome_schema': reference['outcome_schema'],
             'dependencies_sha256': reference['dependencies_sha256'],
             'class_labels': {'0': 'Bust', '1': 'Moderate success', '2': 'Hit'} if task == 'success' else None,
@@ -117,10 +118,14 @@ def package_comparisons(reports=None):
                 report['dataset_sha256'], report['cutoff'], report['train_count'],
                 sorted((p['tmdb_id'], p['actual'], p['release_date']) for p in report['versions']['Selected']['predictions'])
             ]).encode()).hexdigest()[:12]
-            for version in report['versions'].values():
-                version.pop('predictions', None)
-            report.pop('feature_fold_results', None)
-            report.pop('overlap_fold_results', None)
+            def compact(current):
+                for version in current['versions'].values():
+                    version.pop('predictions', None)
+                current.pop('feature_fold_results', None)
+                current.pop('overlap_fold_results', None)
+                for member in current.get('linear_variants', {}).values():
+                    compact(member)
+            compact(report)
             packaged[f'{task}/{key}'] = report
     (ARTIFACTS / 'comparisons.json').write_text(json.dumps(packaged, indent=2) + '\n')
     assert all(reports.file_hash(p) == h for p, h in before.items())

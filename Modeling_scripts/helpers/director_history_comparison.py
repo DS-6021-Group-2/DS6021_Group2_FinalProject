@@ -102,7 +102,7 @@ def _tune_success(factory, columns, x, y, splits, grid):
 
 def run_comparison():
     rows=[]
-    for task,key in [('rating','lasso_model'),('success','logistic_regression')]:
+    for task,key in [('rating','linear_model'),('success','logistic_regression')]:
         spec=load_model_spec(task,key);data=spec['data'];factory=spec['make_model']
         features=data['FEATURE_COLUMNS'];arms=history_arms(features,spec.get('EXCLUDED_PREDICTORS',[]))
         x,y=data['X_train'],data['y_train']
@@ -121,7 +121,7 @@ def run_comparison():
                 else:
                     probability=class_probabilities(model,x.iloc[val])
                     scores=financial_metrics(y.iloc[val],predict_classes(probability,tuned['threshold']),probability)
-                rows.append({'Task':task,'Model':key,'History':arm,'Fold':outer_fold,'Predictors':len(columns),
+                rows.append({'Task':task,'Model':key,'Variant':spec.get('HISTORY_VARIANT'),'History':arm,'Fold':outer_fold,'Predictors':len(columns),
                     'Director history inputs':len(set(columns)&set(DIRECTOR_HISTORY_FEATURES)),
                     'Training movies':len(fit),'Validation movies':len(val),
                     'Training ends':str(dates.iloc[fit].max().date()),'Validation starts':str(dates.iloc[val].min().date()),

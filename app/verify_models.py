@@ -4,6 +4,7 @@ import hashlib
 import json
 import sys
 import types
+from unittest.mock import patch
 
 import numpy as np
 import pandas as pd
@@ -18,6 +19,13 @@ def verify():
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / 'data').glob('*.csv')}
     inventory = {str(p.relative_to(ROOT)) for p in (ROOT / 'Modeling_scripts').glob('*/*.ipynb')}
     scores, statuses, _ = load_comparisons()
+    # A fresh clone has only packaged results, not ignored local JSON reports.
+    original_exists = Path.exists
+    results_folder = ROOT / 'Data_visualization/results'
+    with patch.object(Path, 'exists', lambda path: False if path.is_relative_to(results_folder) else original_exists(path)):
+        portable_scores, portable_statuses, _ = load_comparisons()
+    pd.testing.assert_frame_equal(scores, portable_scores)
+    pd.testing.assert_frame_equal(statuses, portable_statuses)
     assert set(statuses.Notebook) == inventory
     assert statuses.Status.eq('Verified saved results').all(), statuses.to_dict('records')
     packaged = json.loads((ROOT / 'app/artifacts/comparisons.json').read_text())
@@ -37,9 +45,26 @@ def verify():
                 assert report['versions'][version]['threshold'] == current['versions'][version]['threshold']
     print(f'PASS: all {len(inventory)} notebooks match the comparison inventory and packaged scores.')
 
+    family = packaged['rating/linear_model']
+    assert set(family['linear_variants']) == {'OLS', 'Ridge', 'Lasso', 'Elastic Net'}
+    selected_variant = min(family['linear_variants'], key=lambda name:
+        family['linear_variants'][name]['versions']['Selected']['validation']['MAE'])
+    assert family['selected_variant'] == selected_variant
+    for name, member in family['linear_variants'].items():
+        assert member['notebook'] == 'Modeling_scripts/rating_models/linear_model.ipynb'
+        for field in ['code_sha256', 'dataset_sha256', 'dependencies_sha256', 'writer_sha256']:
+            assert member[field] == family[field]
+        if (ROOT / 'Data_visualization/results/rating/linear_model.json').exists():
+            local_member = json.loads((ROOT / 'Data_visualization/results/rating/linear_model.json').read_text())['linear_variants'][name]
+            for version in member['versions']:
+                for field in ['test_metrics', 'train_metrics', 'validation', 'features', 'threshold']:
+                    assert member['versions'][version][field] == local_member['versions'][version][field]
+
     models = load_prediction_models()
-    assert type(models['rating'][0].named_steps['regression']).__name__ == 'Lasso'
-    assert Path(models['rating'][1]['notebook']).stem == 'lasso_model'
+    estimators = {'OLS': 'LinearRegression', 'Ridge': 'Ridge', 'Lasso': 'Lasso', 'Elastic Net': 'ElasticNet'}
+    assert type(models['rating'][0].named_steps['regression']).__name__ == estimators[selected_variant]
+    assert models['rating'][1]['selected_variant'] == selected_variant
+    assert Path(models['rating'][1]['notebook']).stem == 'linear_model'
     assert type(models['success'][0].named_steps['classifier']).__name__ == 'LogisticRegression'
     assert list(models['success'][0].classes_) == [0, 1, 2]
     assert models['success'][1]['outcome_schema'] == 'bust-moderate-hit-v1'
@@ -86,15 +111,26 @@ def verify():
             sys.modules['model_utils'] = previous_module
     assert not at.exception, at.exception
     assert any(m.label == 'Models in comparison' and m.value == str(len(inventory)) for m in at.metric)
-    assert any('Lasso regression' in item.value for item in at.markdown)
+    assert any(selected_variant + ' regression' in item.value for item in at.markdown)
+    assert any(item.label == 'Linear model variants: OLS, Ridge, Lasso, Elastic Net' for item in at.expander)
+    assert set(scores.loc[scores.Version.eq('Linear variant · Validation-selected'), 'Model']) == set(estimators)
+    for display_version, report_version in [('Validation-selected', 'Selected'), ('Original', 'Original')]:
+        at.selectbox(key='linear_version').set_value(display_version).run()
+        assert not at.exception, at.exception
+        table = next(item.value for item in at.dataframe if 'Family winner' in item.value.columns).set_index('Model')
+        assert set(table.index) == set(estimators)
+        for name, member in family['linear_variants'].items():
+            np.testing.assert_allclose(table.loc[name, 'MAE'], member['versions'][report_version]['test_metrics']['MAE'], rtol=0, atol=1e-12)
+    at.selectbox(key='linear_version').set_value('Validation-selected').run()
     known = catalog.loc[catalog.success.notna()].iloc[0]
     at.selectbox(key='movie').set_value(int(known.tmdb_id)).run()
     at.button[0].click().run()
     assert not at.exception, at.exception
     assert any(m.label == 'Predicted viewer rating' and m.value != '—' for m in at.metric)
     assert any(m.label == 'Estimated hit probability' and m.value != '—' for m in at.metric)
-    alpha = models['rating'][1]['selected_parameters'].get('regression__alpha', models['rating'][0].named_steps['regression'].alpha)
-    assert any(f'Alpha {alpha:g}' in item.value and 'Lasso' in item.value for item in at.caption)
+    alpha = models['rating'][1]['selected_parameters'].get('regression__alpha', getattr(models['rating'][0].named_steps['regression'], 'alpha', None))
+    if alpha is not None:
+        assert any(f'Alpha {alpha:g}' in item.value and selected_variant in item.value for item in at.caption)
     at.toggle(key='show_actual').set_value(True).run()
     # Every actual financial class must be displayed with its correct meaning.
     for code, label in CLASS_LABELS.items():
@@ -125,7 +161,7 @@ def verify():
     else:
         raise AssertionError('Training movie must not enter the demo.')
     assert all(hashlib.sha256(p.read_bytes()).hexdigest() == h for p, h in before.items())
-    print('PASS: real UI predictions, all three financial labels/probabilities, lasso label, state reset, missing-finance handling, training exclusion, and unchanged CSVs.')
+    print('PASS: portable comparisons, linear-variant switching, real UI predictions, all three financial labels/probabilities, state reset, missing-finance handling, training exclusion, and unchanged CSVs.')
 
 
 if __name__ == '__main__':

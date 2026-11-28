@@ -41,3 +41,5 @@ Feature engineering produces **`model_data_rating.csv`** (13,276 movies) and **`
 [TMDB](https://developer.themoviedb.org/) supplies movie details, ratings, and finances. [IMDb](https://datasets.imdbws.com/) supplies film and person identities for earlier-film histories. The source snapshots were collected on October 28, 2026; later downloads can differ.
 
 Dependencies are listed in [requirements.txt](requirements.txt). Collection credentials belong in the ignored root `.env` file; setup details are in the collection guide.
+
+Rating linear methods (OLS, Ridge, Lasso and Elastic Net) are compared in one [linear-model notebook](Modeling_scripts/rating_models/linear_model.ipynb). The app serves its validation-selected winner, currently Lasso, and retains every variant in Model Comparison.

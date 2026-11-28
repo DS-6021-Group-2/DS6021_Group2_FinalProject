@@ -3,7 +3,8 @@
   "python_version": "3.14.8",
   "models": {
     "rating": {
-      "model_key": "lasso_model",
+      "model_key": "linear_model",
+      "selected_variant": "Lasso",
       "outcome_schema": "rating-v1",
       "dependencies_sha256": {
         "Modeling_scripts/helpers/financial_outcomes.py": "b13dc7645ed5de500ae05b2370ccda3a83b9bf00753d1b48b24d7e00fabee0a1",
@@ -17,8 +18,8 @@
       "artifact_sha256": "e99d83047fc587a81a3cbd2b775ff3248ae91db0147b8882460fa9e061fd12f1",
       "dataset": "data/model_data_rating.csv",
       "dataset_sha256": "88f7d844340038dcf7e5792f32509a3fc6c6242cf6101ad66561f42bf1ca9aff",
-      "notebook": "Modeling_scripts/rating_models/lasso_model.ipynb",
-      "code_sha256": "66c39f6a9d71b8fee7e6eb216bcb4ca96b8fcaf737bdda2644447b63078901b2",
+      "notebook": "Modeling_scripts/rating_models/linear_model.ipynb",
+      "code_sha256": "34b7bd729ab9d8765c334f75b2b833ee556fdb57a9fee028164d762e3a7893f8",
       "cutoff": "2017-11-18",
       "input_columns": [
         "runtime",

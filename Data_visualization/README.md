@@ -1,6 +1,6 @@
 # Model visualizations
 
-Open [model_visualizations.ipynb](model_visualizations.ipynb) for graphs comparing **eight rating models and five success models**. Saved outputs can be viewed without retraining.
+Open [model_visualizations.ipynb](model_visualizations.ipynb) for graphs comparing **five rating-model families and five success models**. The linear family includes OLS, Ridge, Lasso and Elastic Net. Saved outputs can be viewed without retraining.
 
 ## Refresh graphs
 
@@ -11,6 +11,7 @@ If a report is missing or stale, rerun its model notebook first. Reports in `res
 
 ## Plot controls
 
+- `SHOW_LINEAR_VARIANTS = True`: show all four variants from the one linear-family report; False shows only its validation-selected winner.
 - `MODEL_VARIANT`: `"Selected"`, `"Before overlap trim"`, or `"Original"`.
 - `RATING_MODELS` / `SUCCESS_MODELS`: models to display; keep at least one per task.
 - `SAVE_FIGURES = True`: export PNGs to the ignored `figures/` folder.
@@ -26,7 +27,7 @@ For the overlap experiment, reports retain **Before overlap trim** alongside **S
 
 ## Shared feature experiment
 
-[history_feature_comparison.ipynb](history_feature_comparison.ipynb) compares tuned lasso and three-class logistic with versus without **all nine director-history features**. Both arms independently tune identical grids using nested chronological training validation. Financial tuning uses the same 70% precision / hit-F1 goal as every financial model. Outer validation scores are reported honestly, including infeasible inner goals; the later test set is not scored. This experiment trains comparison models; the main visualization notebook still only reads saved reports. Neither changes CSVs.
+[history_feature_comparison.ipynb](history_feature_comparison.ipynb) compares the Lasso variant from `linear_model.ipynb` and three-class logistic with versus without **all nine director-history features**. Both arms independently tune identical grids using nested chronological training validation. Financial tuning uses the same 70% precision / hit-F1 goal as every financial model. Outer validation scores are reported honestly, including infeasible inner goals; the later test set is not scored. This experiment trains comparison models; the main visualization notebook still only reads saved reports. Neither changes CSVs.
 
 
 Current full-history experiment (mean outer validation scores):

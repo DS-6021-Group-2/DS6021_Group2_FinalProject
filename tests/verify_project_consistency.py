@@ -18,13 +18,27 @@ ROOT=Path(__file__).resolve().parents[1]
 
 def verify(artifacts=False):
     paths=sorted((ROOT/'Modeling_scripts').glob('*_models/*.ipynb'))
-    assert len(paths)==13
+    assert len(paths)==10
     for path in paths:
         task=path.parent.name.removesuffix('_models');spec=load_model_spec(task,path.stem)
         assert spec['CUTOFF_DATE']==CUTOFF_DATE and spec['N_VALIDATION_SPLITS']==N_VALIDATION_SPLITS
         assert Path(ROOT/f'data/model_data_{task}.csv').resolve()==(path.parent/spec['DATA_FILE']).resolve()
         if task=='rating':
             assert spec['TUNING_METRIC']==RATING_SELECTION_METRIC and spec['RATING_GOALS']==RATING_METRIC_GOALS
+            if path.stem == 'linear_model':
+                expected = {'OLS': 'LinearRegression', 'Ridge': 'Ridge', 'Lasso': 'Lasso', 'Elastic Net': 'ElasticNet'}
+                assert set(spec['LINEAR_VARIANTS']) == set(expected)
+                for variant, estimator in expected.items():
+                    model = spec['model_factory'](variant)(spec['data']['FEATURE_COLUMNS'])
+                    assert type(model.named_steps['regression']).__name__ == estimator
+                # Contradictory test scores must not affect family selection.
+                candidates = {'OLS': {'winner': {'MAE': .6}, 'test_MAE': .1},
+                              'Lasso': {'winner': {'MAE': .5}, 'test_MAE': .9}}
+                assert spec['select_linear_variant'](candidates) == 'Lasso'
+                candidates['OLS']['test_MAE'], candidates['Lasso']['test_MAE'] = 10, 0
+                assert spec['select_linear_variant'](candidates) == 'Lasso'
+                assert spec['HISTORY_VARIANT'] == 'Lasso'
+                assert type(spec['make_model'](spec['data']['FEATURE_COLUMNS']).named_steps['regression']).__name__ == 'Lasso'
         else:
             assert spec['TUNING_METRIC']==SUCCESS_SELECTION_METRIC
             assert spec['MIN_VALIDATION_PRECISION']==SUCCESS_MIN_VALIDATION_PRECISION

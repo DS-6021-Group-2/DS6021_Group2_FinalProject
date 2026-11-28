@@ -8,10 +8,7 @@ Use `ds6001`, run notebooks from this folder, and Run All. Source/model dataset 
 
 | Notebook | Method |
 |---|---|
-| [Linear regression](linear_model.ipynb) | Least squares; tunes numeric representation and missingness indicators. |
-| [Ridge](ridge_model.ipynb) | L2 shrinkage; tunes alpha, degree and missingness indicators. |
-| [Lasso](lasso_model.ipynb) | L1 shrinkage; used by the app. |
-| [Elastic net](elastic_net_model.ipynb) | Combined L1/L2 shrinkage. |
+| [Linear models](linear_model.ipynb) | OLS, Ridge (L2), Lasso (L1), and Elastic Net (L1/L2) in one notebook. Validation MAE selects the winner; currently Lasso, used by the app. |
 | [Random Forest](random_forest.ipynb) | Averaged trees. |
 | [Gradient Boosting](gradient_boosting.ipynb) | Sequential trees that reduce remaining loss. |
 | [KNN](knn.ipynb) | Partner plain KNN, six compact presets plus the common full-feature reference. |
@@ -19,7 +16,8 @@ Use `ds6001`, run notebooks from this folder, and Run All. Source/model dataset 
 
 ## Tune near the top
 
-- `MODEL_SETTINGS` / `PARAM_GRID`: original reference and candidate settings. Alpha scales differ across penalized estimators.
+- **Linear notebook:** edit each variant’s `settings` / `grid` inside `LINEAR_VARIANTS`. All four share the same preprocessing, folds, feature groups and overlap review.
+- **Other notebooks:** `MODEL_SETTINGS` / `PARAM_GRID` set the original reference and candidate settings. Alpha scales differ across penalized estimators.
 - `FEATURE_GROUPS_TO_COMPARE`: original cumulative movie/director/actor/company groups.
 - `OVERLAP_TRIMS` and tolerance controls: predefined exclusions evaluated after the original selection.
 - `SHOW_DIAGNOSTIC_DETAILS`: False shows interpretations; True adds technical tables.
@@ -36,10 +34,10 @@ These are the overlap-reviewed **Selected** versions. **Before overlap trim** pr
 | Model | MAE ↓ | RMSE ↓ | R² ↑ |
 |---|---:|---:|---:|
 | Training-mean baseline | 0.612 | 0.775 | -0.073 |
-| Linear regression | 0.550 | 0.693 | 0.140 |
-| Ridge | 0.498 | 0.639 | 0.268 |
-| Lasso | 0.496 | 0.633 | 0.283 |
-| Elastic net | 0.497 | 0.634 | 0.281 |
+| Linear family — OLS | 0.550 | 0.693 | 0.140 |
+| Linear family — Ridge | 0.498 | 0.639 | 0.268 |
+| Linear family — Lasso (selected) | 0.496 | 0.633 | 0.283 |
+| Linear family — Elastic Net | 0.497 | 0.634 | 0.281 |
 | Random Forest | 0.510 | 0.648 | 0.250 |
 | Gradient Boosting | 0.503 | 0.641 | 0.264 |
 | KNN + PCA | 0.538 | 0.685 | 0.160 |
@@ -52,6 +50,8 @@ Each notebook tests dropping genre count while retaining genre flags, then progr
 See the [diagnostics guide](../DIAGNOSTICS.md) for before/after predictor counts, VIFs, validation scores, test scores, and exclusions. The diagnostics explain what findings mean and what to try next. Selection improves simplicity/validation, not necessarily every test score.
 
 `log_budget` remains a predictor; unknown budgets are imputed only from training. Current-movie rating, revenue, financial labels and identifiers are excluded. Director histories use strictly earlier years but retrospective source snapshots do not verify historical availability. Actor-history coverage is incomplete and flagged. Repeated inspection means these results are exploratory and need confirmation on a new period.
+
+The linear notebook saves all four variants and the validation-selected winner in one `linear_model.json` report. The app uses that winner and provides a separate variant comparison. The other three notebook files have been removed.
 
 The final report cell feeds [model visualizations](../../Data_visualization/model_visualizations.ipynb). Save and Run All after changes, refresh those charts, and explicitly rebuild app artifacts offline when served models change.
 

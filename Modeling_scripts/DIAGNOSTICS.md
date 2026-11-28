@@ -101,3 +101,5 @@ The latest main integration retains partner grids/exclusions and uses the shared
 | KNN | 40 → 37 | 39 → 18 | 0.1267 → 0.1751 | 0.4044 → 0.4050 |
 
 The common precision requirement is a mean training-validation selection rule, not a test guarantee. Original selected references remain available as Before overlap trim. The separate full-history experiment uses nested validation and can have explicitly infeasible inner goals.
+
+OLS, Ridge, Lasso and Elastic Net rows above are variants of the single [linear-model notebook](rating_models/linear_model.ipynb). Its default diagnostics describe the validation-selected winner; all four variants retain diagnostic summaries in the family report.
