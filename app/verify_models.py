@@ -139,8 +139,7 @@ def verify():
     assert any(m.label == 'Estimated hit probability' and m.value != '—' for m in at.metric)
     assert any(success_name == item.value for item in at.caption)
     assert any(f"Hit probability threshold: {models['success'][1]['threshold']:.0%}" in item.value for item in at.markdown)
-    c = models['success'][0].named_steps['classifier'].C
-    assert any(f'C: {c:g} (inverse regularization strength)' in item.value for item in at.markdown)
+    assert any('Below the hit threshold, the larger Bust or Moderate success probability determines the label.' == item.value for item in at.caption)
     alpha = models['rating'][1]['selected_parameters'].get('regression__alpha', getattr(models['rating'][0].named_steps['regression'], 'alpha', None))
     assert sum(item.label == 'Model details' for item in at.expander) == 2
     if alpha is not None:

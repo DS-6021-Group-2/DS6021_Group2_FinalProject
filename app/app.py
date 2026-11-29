@@ -59,7 +59,6 @@ try:
     rating_details = 'Quadratic features' if degree == 2 else 'Linear features'
     rating_alpha = fitted_models['rating'][0].get_params().get('regression__alpha')
     success_meta = fitted_models['success'][1]
-    success_params = fitted_models['success'][0].named_steps['classifier'].get_params()
 
 except (OSError, ValueError, AssertionError, KeyError) as exc:
     st.error(f'Project data could not be loaded ({type(exc).__name__}). Check the saved model CSVs and app README.')
@@ -122,11 +121,8 @@ with predict_tab:
             st.caption(financial['unavailable'])
         st.caption(success_name)
         with st.expander('Model details', expanded=False):
-            st.write(f"C: {success_params['C']:g} (inverse regularization strength)")
             st.write(f"Hit probability threshold: {success_meta['threshold']:.0%}")
-            st.caption('Smaller C means stronger regularization.')
             st.caption('Below the hit threshold, the larger Bust or Moderate success probability determines the label.')
-            st.caption('Model probabilities are not guarantees.')
     show_actual = st.toggle('Show actual results', key='show_actual')
     if show_actual and movie_id is None:
         st.info('Choose a movie to view its actual outcomes.')
