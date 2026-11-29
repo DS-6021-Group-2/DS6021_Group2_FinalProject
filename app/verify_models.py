@@ -115,7 +115,8 @@ def verify():
     assert any(m.label == 'Models in comparison' and m.value == str(len(inventory)) for m in at.metric)
     assert any(rating_name in item.value and success_name in item.value for item in at.markdown)
     assert any(rating_name == item.value for item in at.caption)
-    assert any(success_name in item.value for item in at.caption)
+    assert any(success_name == item.value for item in at.caption)
+    assert not any('Select a movie and click Predict' in item.value for item in at.caption)
     for task, name in [('rating', rating_name), ('success', success_name)]:
         table = next(item.value for item in at.dataframe
                      if 'Model' in item.value.columns and ('MAE' if task == 'rating' else 'Macro F1') in item.value.columns)
@@ -136,9 +137,12 @@ def verify():
     assert not at.exception, at.exception
     assert any(m.label == 'Predicted viewer rating' and m.value != '—' for m in at.metric)
     assert any(m.label == 'Estimated hit probability' and m.value != '—' for m in at.metric)
-    assert any(success_name in item.value and 'Hit threshold' in item.value for item in at.caption)
+    assert any(success_name == item.value for item in at.caption)
+    assert any(f"Hit probability threshold: {models['success'][1]['threshold']:.0%}" in item.value for item in at.markdown)
+    c = models['success'][0].named_steps['classifier'].C
+    assert any(f'C: {c:g} (inverse regularization strength)' in item.value for item in at.markdown)
     alpha = models['rating'][1]['selected_parameters'].get('regression__alpha', getattr(models['rating'][0].named_steps['regression'], 'alpha', None))
-    assert any(item.label == 'Model details' for item in at.expander)
+    assert sum(item.label == 'Model details' for item in at.expander) == 2
     if alpha is not None:
         assert any(f'Alpha: {alpha:g}' in item.value for item in at.markdown)
         assert not any('Alpha' in item.value for item in at.caption)
