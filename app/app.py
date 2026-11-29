@@ -1,7 +1,6 @@
 """Streamlit layout for the DS 6021 project. AI-assisted; see README.md."""
 from pathlib import Path
 import sys
-import json
 
 import pandas as pd
 import streamlit as st
@@ -12,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import importlib
 import app.model_utils
 importlib.reload(app.model_utils)
-from app.model_utils import CLASS_LABELS, SUCCESS_MIN_VALIDATION_PRECISION, ROOT, LABELS, VARIANTS, load_movie_catalog, load_comparisons, load_prediction_models, predict_movie
+from app.model_utils import CLASS_LABELS, SUCCESS_MIN_VALIDATION_PRECISION, ROOT, VARIANTS, load_movie_catalog, load_comparisons, load_prediction_models, predict_movie, model_description
 
 st.set_page_config(page_title='Movie Potential | DS 6021', page_icon='🎬', layout='wide')
 st.markdown('''<style>
@@ -40,17 +39,21 @@ def input_signature():
     return tuple((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in sorted(paths) if p.exists())
 
 @st.cache_data(show_spinner=False)
-def read_inputs(signature):
-    return load_movie_catalog(), load_comparisons()
+def read_inputs(signature, model_names):
+    return load_movie_catalog(), load_comparisons(model_names=model_names)
+
+@st.cache_resource(show_spinner=False)
+def read_models(signature):
+    return load_prediction_models()
 
 try:
-    catalog, (scores, statuses, cohorts) = read_inputs(input_signature())
-    prediction_metadata = json.loads((ROOT / 'app/artifacts/manifest.json').read_text())['models']
-    rating_meta = prediction_metadata['rating']
-    rating_key = rating_meta.get('model_key', Path(rating_meta['notebook']).stem)
-    rating_name = LABELS.get(rating_key, rating_key.replace('_', ' ').title())
-    if rating_meta.get('selected_variant'):
-        rating_name = rating_meta['selected_variant'] + ' regression'
+    fitted_models = read_models(input_signature())
+    rating_name = model_description(fitted_models['rating'][0])
+    success_name = model_description(fitted_models['success'][0])
+    model_names = {('rating', 'linear_model'): rating_name,
+                   ('success', 'logistic_regression'): success_name}
+    catalog, (scores, statuses, cohorts) = read_inputs(input_signature(), model_names)
+    rating_meta = fitted_models['rating'][1]
     rating_params = rating_meta['selected_parameters']
     degree = rating_params.get('preprocessor__numeric__polynomial__degree', 1)
     rating_details = 'Quadratic features' if degree == 2 else 'Linear features'
@@ -61,15 +64,12 @@ except (OSError, ValueError, AssertionError, KeyError) as exc:
     st.error(f'Project data could not be loaded ({type(exc).__name__}). Check the saved model CSVs and app README.')
     st.stop()
 
-@st.cache_resource(show_spinner=False)
-def read_models(signature):
-    return load_prediction_models()
-
 with st.sidebar:
     st.title('Movie Potential')
     st.caption('A movie prediction research project')
     st.success('Live model predictions · later-test movies only.')
-    st.markdown(f'**Prediction models**\n\nRatings → {rating_name}\n\nBust / moderate / hit → logistic regression')
+    st.markdown(f'**Prediction models**\n\nRatings → {rating_name}\n\nBust / moderate / hit → {success_name}')
+    st.caption('Linear predicts a rating; logistic predicts category probabilities. L1 (Lasso) and L2 (Ridge) describe how their weights are regularized.')
     st.caption('Models are fitted offline. Opening the app never trains them.')
 
 summary = st.columns(3)
@@ -113,12 +113,12 @@ with predict_tab:
         if financial and 'probability' in financial:
             st.markdown(f"**Predicted outcome: {financial['label']}**")
             st.write(' · '.join(f'{label}: {probability:.1%}' for label, probability in financial['probabilities'].items()))
-            st.caption(f"Three-class logistic regression · Hit threshold {financial['threshold']:.0%}. Model probabilities are not guarantees.")
+            st.caption(f"{success_name} · Hit threshold {financial['threshold']:.0%}. Model probabilities are not guarantees.")
             st.caption('Below the hit threshold, the larger Bust or Moderate success probability determines the label.')
         elif financial:
             st.caption(financial['unavailable'])
         else:
-            st.caption('Logistic regression · Select a movie and click Predict.')
+            st.caption(f'{success_name} · Select a movie and click Predict.')
     show_actual = st.toggle('Show actual results', key='show_actual')
     if show_actual and movie_id is None:
         st.info('Choose a movie to view its actual outcomes.')
@@ -198,6 +198,9 @@ with about_tab:
     with b, st.container(border=True):
         st.markdown('#### Financial success')
         st.write('Predict three categories: Bust (ratio ≤1), Moderate success (1<ratio<2.5), and Hit (ratio ≥2.5). The financial cohort requires reported budget ≥ $250,000 and revenue ≥ $1,000. Hit means revenue ≥ 2.5 × budget.')
+    st.markdown('### Models used for predictions')
+    st.write(f'Viewer rating: {rating_name}. Financial success: {success_name}.')
+    st.write('Regularization controls the size of learned weights to help reduce overfitting. Lasso is the L1 penalty; Ridge is the L2 penalty. Both penalties can be used with linear or logistic regression.')
     st.markdown('### Where the information comes from')
     st.write('TMDB supplies movie characteristics, ratings, budgets, revenues, cast and companies. IMDb supplies identities and earlier director film histories; an IMDb actor supplement improves some early five-year windows.')
     st.markdown('### From raw data to predictions')
@@ -210,5 +213,5 @@ with about_tab:
 - Earlier histories update through time: this is rolling evaluation, not one frozen forecast at the split date.
 - Repeated test inspection makes findings exploratory. Model scores and hit likelihoods are not guarantees.
 - PCA was tested with KNN; clustering is not implemented in this layout.
-- Predictions use saved lasso and logistic pipelines fitted only on earlier training movies. The demo includes later-test movies only; financial predictions are unavailable outside the eligible financial cohort.''')
+- Predictions use saved regularized linear and logistic pipelines fitted only on earlier training movies. The demo includes later-test movies only; financial predictions are unavailable outside the eligible financial cohort.''')
     st.caption('DS 6021 · Group 2 · AI-assisted app layout; implementation and verification notes are in app/README.md.')

@@ -12,7 +12,7 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app.model_utils import class_probabilities, predict_classes, CLASS_LABELS, ROOT, load_movie_catalog, load_comparisons, load_prediction_models
+from app.model_utils import class_probabilities, predict_classes, CLASS_LABELS, ROOT, load_movie_catalog, load_comparisons, load_prediction_models, model_description
 
 
 def verify():
@@ -61,6 +61,8 @@ def verify():
                     assert member['versions'][version][field] == local_member['versions'][version][field]
 
     models = load_prediction_models()
+    rating_name = model_description(models['rating'][0])
+    success_name = model_description(models['success'][0])
     estimators = {'OLS': 'LinearRegression', 'Ridge': 'Ridge', 'Lasso': 'Lasso', 'Elastic Net': 'ElasticNet'}
     assert type(models['rating'][0].named_steps['regression']).__name__ == estimators[selected_variant]
     assert models['rating'][1]['selected_variant'] == selected_variant
@@ -111,7 +113,13 @@ def verify():
             sys.modules['model_utils'] = previous_module
     assert not at.exception, at.exception
     assert any(m.label == 'Models in comparison' and m.value == str(len(inventory)) for m in at.metric)
-    assert any(selected_variant + ' regression' in item.value for item in at.markdown)
+    assert any(rating_name in item.value and success_name in item.value for item in at.markdown)
+    assert any(rating_name in item.value for item in at.caption)
+    assert any(success_name in item.value for item in at.caption)
+    for task, name in [('rating', rating_name), ('success', success_name)]:
+        table = next(item.value for item in at.dataframe
+                     if 'Model' in item.value.columns and ('MAE' if task == 'rating' else 'Macro F1') in item.value.columns)
+        assert name in set(table.Model)
     assert any(item.label == 'Linear model variants: OLS, Ridge, Lasso, Elastic Net' for item in at.expander)
     assert set(scores.loc[scores.Version.eq('Linear variant · Validation-selected'), 'Model']) == set(estimators)
     for display_version, report_version in [('Validation-selected', 'Selected'), ('Original', 'Original')]:
@@ -128,6 +136,7 @@ def verify():
     assert not at.exception, at.exception
     assert any(m.label == 'Predicted viewer rating' and m.value != '—' for m in at.metric)
     assert any(m.label == 'Estimated hit probability' and m.value != '—' for m in at.metric)
+    assert any(success_name in item.value and 'Hit threshold' in item.value for item in at.caption)
     alpha = models['rating'][1]['selected_parameters'].get('regression__alpha', getattr(models['rating'][0].named_steps['regression'], 'alpha', None))
     if alpha is not None:
         assert any(f'Alpha {alpha:g}' in item.value and selected_variant in item.value for item in at.caption)

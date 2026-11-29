@@ -1,6 +1,6 @@
 # Movie Potential app
 
-Live rating predictions from the selected linear variant (currently Lasso), three-class logistic financial predictions, all-model comparisons, and project context. Run from the repository root:
+Live predictions from linear regression with L1 regularization (Lasso) for ratings and logistic regression with L2 regularization (Ridge) for financial categories, plus all-model comparisons and project context. Run from the repository root:
 
 ```bash
 /opt/miniconda3/envs/ds6001/bin/python -m pip install -r app/requirements.txt
@@ -10,6 +10,8 @@ Live rating predictions from the selected linear variant (currently Lasso), thre
 ## How it works
 
 Select a later-test movie and click **Predict**. The app loads saved fitted pipelines, uses only their predictor columns, and shows all three financial probabilities and applies the hit threshold saved in the manifest. Toggle actual results to compare. Movies outside the financial cohort receive a rating prediction but financial prediction/outcome is unavailable; they are not labeled as busts. Training movies are excluded from the demo.
+
+Labels in the sidebar, prediction cards, model comparisons and About tab show both the model family and regularization penalty. They are read from the validated fitted estimators so a future model update changes the labels too. Lasso names the L1 penalty; Ridge names the L2 penalty. The financial model remains logistic regression, with its selected 65% hit-probability threshold.
 
 The linear notebook compares OLS, Ridge, Lasso and Elastic Net on the same training-validation folds and chooses the lowest mean validation MAE. Model Comparison shows the winner, with all four variants available in an expander. Currently Lasso uses the validation-selected representation, penalty and trimmed feature list recorded in the manifest. Logistic estimates Bust / Moderate success / Hit using overlap-reviewed, validation-selected features and settings. Below the selected hit threshold, the larger Bust/Moderate probability determines the label. Preprocessing is saved inside each fitted pipeline. No training or model search happens when the app opens. Probabilities are model estimates, not calibrated guarantees.
 

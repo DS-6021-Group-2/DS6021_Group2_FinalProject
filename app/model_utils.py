@@ -23,6 +23,31 @@ VARIANTS = {'Original': 'Original', 'Settings only': 'Settings tuned',
             'Selected': 'Validation-selected', 'Before overlap trim': 'Before overlap trim'}
 
 
+def model_description(pipeline):
+    """Name the model family and actual fitted penalty at the same level of detail."""
+    estimator = pipeline.steps[-1][1]
+    name = type(estimator).__name__
+    penalties = {'Ridge': 'L2 regularization (Ridge)',
+                 'Lasso': 'L1 regularization (Lasso)',
+                 'ElasticNet': 'L1 + L2 regularization (Elastic Net)'}
+    if name == 'LinearRegression':
+        return 'Linear regression · No regularization (OLS)'
+    if name in penalties:
+        return 'Linear regression · ' + penalties[name]
+    if name == 'LogisticRegression':
+        params = estimator.get_params()
+        if params['C'] == float('inf'):
+            penalty = 'No regularization'
+        elif params['l1_ratio'] == 0:
+            penalty = penalties['Ridge']
+        elif params['l1_ratio'] == 1:
+            penalty = penalties['Lasso']
+        else:
+            penalty = penalties['ElasticNet']
+        return 'Logistic regression · ' + penalty
+    return name
+
+
 def load_movie_catalog():
     """Use existing canonical tables; missing financial labels remain unavailable."""
     rating = pd.read_csv(ROOT / 'data/model_data_rating.csv', parse_dates=['release_date'],
@@ -40,7 +65,7 @@ def load_movie_catalog():
     return catalog.sort_values(['title_tmdb', 'tmdb_id'], kind='stable').reset_index(drop=True)
 
 
-def load_comparisons():
+def load_comparisons(model_names=None):
     """Discover every model; exclude missing/stale results instead of inventing scores.
 
     Reuse project report checks, including dataset, code, and report-writer hashes.
@@ -53,7 +78,7 @@ def load_comparisons():
     for task in ['rating', 'success']:
         for notebook in sorted((ROOT / f'Modeling_scripts/{task}_models').glob('*.ipynb')):
             key = notebook.stem
-            label = LABELS.get(key, key.replace('_', ' ').title())
+            label = (model_names or {}).get((task, key), LABELS.get(key, key.replace('_', ' ').title()))
             try:
                 local_report = ROOT / f'Data_visualization/results/{task}/{key}.json'
                 if local_report.exists():
@@ -77,7 +102,7 @@ def load_comparisons():
                     winner = min(members, key=lambda name: members[name]['versions']['Selected']['validation']['MAE'])
                     if winner != report['selected_variant'] or report['versions'] != members[winner]['versions']:
                         raise ValueError('Linear-family selection disagrees with validation results.')
-                    label = f'Linear model ({winner})'
+                    label = (model_names or {}).get((task, key), f'Linear model ({winner})')
                     for member in members.values():
                         for field in ['notebook', 'code_sha256', 'dataset_sha256', 'dependencies_sha256', 'writer_sha256']:
                             if member[field] != report[field]:
