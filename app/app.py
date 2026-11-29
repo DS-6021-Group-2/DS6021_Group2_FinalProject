@@ -57,8 +57,7 @@ try:
     rating_params = rating_meta['selected_parameters']
     degree = rating_params.get('preprocessor__numeric__polynomial__degree', 1)
     rating_details = 'Quadratic features' if degree == 2 else 'Linear features'
-    if 'regression__alpha' in rating_params:
-        rating_details += f" · Alpha {rating_params['regression__alpha']:g}"
+    rating_alpha = fitted_models['rating'][0].get_params().get('regression__alpha')
 
 except (OSError, ValueError, AssertionError, KeyError) as exc:
     st.error(f'Project data could not be loaded ({type(exc).__name__}). Check the saved model CSVs and app README.')
@@ -105,7 +104,11 @@ with predict_tab:
     with left, st.container(border=True):
         st.caption('VIEWER RESPONSE')
         st.metric('Predicted viewer rating', f"{prediction['rating']['rating']:.2f} / 10" if prediction else '—')
-        st.caption(f'{rating_name} · {rating_details}')
+        st.caption(rating_name)
+        with st.expander('Model details', expanded=False):
+            st.write(f'Features: {rating_details}')
+            if rating_alpha is not None:
+                st.write(f'Alpha: {rating_alpha:g}')
     with right, st.container(border=True):
         st.caption('BOX-OFFICE PERFORMANCE')
         financial = prediction.get('success') if prediction else None

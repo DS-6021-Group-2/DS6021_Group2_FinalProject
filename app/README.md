@@ -13,6 +13,8 @@ Select a later-test movie and click **Predict**. The app loads saved fitted pipe
 
 Labels in the sidebar, prediction cards, model comparisons and About tab show both the model family and regularization penalty. They are read from the validated fitted estimators so a future model update changes the labels too. Lasso names the L1 penalty; Ridge names the L2 penalty. The financial model remains logistic regression, with its selected 65% hit-probability threshold.
 
+The rating card keeps its main caption to the model name. Expand **Model details** to see the feature transformation and alpha (currently quadratic features and 0.003).
+
 The linear notebook compares OLS, Ridge, Lasso and Elastic Net on the same training-validation folds and chooses the lowest mean validation MAE. Model Comparison shows the winner, with all four variants available in an expander. Currently Lasso uses the validation-selected representation, penalty and trimmed feature list recorded in the manifest. Logistic estimates Bust / Moderate success / Hit using overlap-reviewed, validation-selected features and settings. Below the selected hit threshold, the larger Bust/Moderate probability determines the label. Preprocessing is saved inside each fitted pipeline. No training or model search happens when the app opens. Probabilities are model estimates, not calibrated guarantees.
 
 ## Models and comparisons

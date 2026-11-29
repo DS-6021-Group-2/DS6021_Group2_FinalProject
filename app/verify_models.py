@@ -114,7 +114,7 @@ def verify():
     assert not at.exception, at.exception
     assert any(m.label == 'Models in comparison' and m.value == str(len(inventory)) for m in at.metric)
     assert any(rating_name in item.value and success_name in item.value for item in at.markdown)
-    assert any(rating_name in item.value for item in at.caption)
+    assert any(rating_name == item.value for item in at.caption)
     assert any(success_name in item.value for item in at.caption)
     for task, name in [('rating', rating_name), ('success', success_name)]:
         table = next(item.value for item in at.dataframe
@@ -138,8 +138,14 @@ def verify():
     assert any(m.label == 'Estimated hit probability' and m.value != '—' for m in at.metric)
     assert any(success_name in item.value and 'Hit threshold' in item.value for item in at.caption)
     alpha = models['rating'][1]['selected_parameters'].get('regression__alpha', getattr(models['rating'][0].named_steps['regression'], 'alpha', None))
+    assert any(item.label == 'Model details' for item in at.expander)
     if alpha is not None:
-        assert any(f'Alpha {alpha:g}' in item.value and selected_variant in item.value for item in at.caption)
+        assert any(f'Alpha: {alpha:g}' in item.value for item in at.markdown)
+        assert not any('Alpha' in item.value for item in at.caption)
+    degree = models['rating'][0].get_params().get('preprocessor__numeric__polynomial__degree', 1)
+    feature_description = 'Quadratic features' if degree == 2 else 'Linear features'
+    assert any(f'Features: {feature_description}' in item.value for item in at.markdown)
+    assert not any(feature_description in item.value for item in at.caption)
     at.toggle(key='show_actual').set_value(True).run()
     # Every actual financial class must be displayed with its correct meaning.
     for code, label in CLASS_LABELS.items():
