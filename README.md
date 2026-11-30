@@ -36,8 +36,7 @@ Use the [project environment](#environment-and-running-the-project) and run note
 | [Visualizations](data_visualization/README.md) | Compare all model results and inspect prediction errors. |
 | [Data](data/README.md) | Saved source files and model inputs. |
 | [Tests](tests/README.md) | Optional model and data verification checks. |
-| [Documentation](docs/README.md) | Codebook, project log, and AI usage documentation. |
-| [Deliverables](deliverables/README.md) | Final presentation and executive summary (pending). |
+| [Documentation](docs/README.md) | Codebook, project log, executive summary, and AI usage documentation. |
 
 Feature engineering produces **`model_data_rating.csv`** (13,276 movies) and **`model_data_success.csv`** (6,919 movies). Each model folder uses its matching dataset.
 
@@ -87,8 +86,8 @@ python app/verify_models.py
 | [Codebook](docs/CODEBOOK.md) | Dataset variables, targets, and interpretation. |
 | [Project log](docs/PROJECT_LOG.md) | Weekly updates, presentation roles, and final submission tasks. |
 | [AI usage](docs/AI_USAGE.md) | Placeholder; actual usage and verification must be documented by the team. |
-| [Executive summary](deliverables/EXECUTIVE_SUMMARY.md) | Revised summary of methods, verified findings, and limitations; ready for team review. |
-| [Presentation](deliverables/README.md#presentation) | Pending; add the final deck here. |
+| [Executive summary](docs/EXECUTIVE_SUMMARY.md) | Summary of the methods, verified findings, and limitations, ready for team review. |
+| Presentation | Pending. The final deck will be added to the docs folder. |
 
 ## Sources
 
