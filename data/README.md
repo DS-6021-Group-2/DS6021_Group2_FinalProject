@@ -28,11 +28,11 @@ The success cohort and predictors are preserved; its target now has three catego
 | `imdb_lead_actor_1985_1990.csv` | 3,550 | One earlier movie–actor credit. |
 | `lead_actor_backfill.csv` | 6,919 | One original movie's actor match and additional history count. |
 
-A co-directed film has multiple rows in the director/combined tables. Model tables have **one row per movie**. See the [codebook](../CODEBOOK.md) for variable definitions.
+A co-directed film has multiple rows in the director/combined tables. Model tables have **one row per movie**. See the [codebook](../docs/CODEBOOK.md) for variable definitions.
 
 ## How model files are made
 
-Run [feature_engineering.ipynb](../Feature_engineering_scripts/feature_engineering.ipynb): **Step 13** verifies/writes the success CSV; **Step 14** builds the rating CSV. Existing identical exports are reused; differing exports stop for review. Source and cleaned files are inputs.
+Run [feature_engineering.ipynb](../feature_engineering/feature_engineering.ipynb): **Step 13** verifies/writes the success CSV; **Step 14** builds the rating CSV. Existing identical exports are reused; differing exports stop for review. Source and cleaned files are inputs.
 
 ## Coverage and file handling
 

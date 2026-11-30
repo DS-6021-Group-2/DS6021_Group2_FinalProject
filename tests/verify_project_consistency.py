@@ -2,7 +2,7 @@
 
 from pathlib import Path
 import sys
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Modeling_scripts" / "helpers"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "modeling" / "helpers"))
 
 import argparse
 import json
@@ -17,7 +17,7 @@ ROOT=Path(__file__).resolve().parents[1]
 
 
 def verify(artifacts=False):
-    paths=sorted((ROOT/'Modeling_scripts').glob('*_models/*.ipynb'))
+    paths=sorted((ROOT/'modeling').glob('*_models/*.ipynb'))
     assert len(paths)==10
     for path in paths:
         task=path.parent.name.removesuffix('_models');spec=load_model_spec(task,path.stem)
@@ -53,22 +53,22 @@ def verify(artifacts=False):
     assert all(1<x<2.5 for x in clean.loc[clean.success.eq(1),'revenue_to_budget'])
     if artifacts:
         from importlib.util import spec_from_file_location,module_from_spec
-        spec=spec_from_file_location('consistency_reports',ROOT/'Data_visualization/model_reports.py')
+        spec=spec_from_file_location('consistency_reports',ROOT/'data_visualization/model_reports.py')
         reports=module_from_spec(spec);spec.loader.exec_module(reports)
         for path in paths:
             task=path.parent.name.removesuffix('_models')
-            local=ROOT/f'Data_visualization/results/{task}/{path.stem}.json'
+            local=ROOT/f'data_visualization/results/{task}/{path.stem}.json'
             if local.exists():report=reports.load_reports(task,[path.stem])[path.stem]
             else:
                 packaged=json.loads((ROOT/'app/artifacts/comparisons.json').read_text())
                 report=packaged[f'{task}/{path.stem}']
                 assert report['dataset_sha256']==reports.file_hash(ROOT/report['dataset'])
                 assert report['code_sha256']==reports.notebook_code_hash(path)
-                assert report['writer_sha256']==reports.file_hash(ROOT/'Data_visualization/model_reports.py')
+                assert report['writer_sha256']==reports.file_hash(ROOT/'data_visualization/model_reports.py')
                 assert report['dependencies_sha256']==reports.dependency_hashes()
             assert report['selection_metric']==(SUCCESS_SELECTION_METRIC if task=='success' else RATING_SELECTION_METRIC)
             if task=='success':assert report['precision_goal']==SUCCESS_MIN_VALIDATION_PRECISION
-        analysis=json.loads((ROOT/'Data_visualization/director_history_results.json').read_text())
+        analysis=json.loads((ROOT/'data_visualization/director_history_results.json').read_text())
         for path,digest in analysis['datasets_sha256'].items():assert reports.file_hash(ROOT/path)==digest
         assert analysis['training_only'] and analysis['precision_goal']==SUCCESS_MIN_VALIDATION_PRECISION
         assert set(analysis['director_features'])==set(DIRECTOR_HISTORY_FEATURES)

@@ -232,5 +232,21 @@ data/*.tsv.gz
 data/*.tsv.gz
 
 # Regenerable model-visualization reports and optional figure exports
-Data_visualization/results/
-Data_visualization/figures/
+data_visualization/results/
+data_visualization/figures/
+
+# Local credentials and alternate environment files
+.env.*
+!.env.example
+credentials*.json
+*.pem
+*.key
+.streamlit/secrets*.toml
+
+# Additional local environments and temporary editor/output files
+.venv*/
+venv*/
+*.tmp
+*.bak
+*.swp
+*~

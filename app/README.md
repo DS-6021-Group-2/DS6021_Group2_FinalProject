@@ -3,8 +3,8 @@
 Live predictions from linear regression with L1 regularization (Lasso) for ratings and logistic regression with L2 regularization (Ridge) for financial categories, plus all-model comparisons and project context. Run from the repository root:
 
 ```bash
-/opt/miniconda3/envs/ds6001/bin/python -m pip install -r app/requirements.txt
-/opt/miniconda3/envs/ds6001/bin/python -m streamlit run app/app.py
+python -m pip install -r app/requirements.txt
+python -m streamlit run app/app.py
 ```
 
 ## How it works
@@ -21,14 +21,14 @@ The linear notebook compares OLS, Ridge, Lasso and Elastic Net on the same train
 
 `artifacts/` contains two compact fitted pipelines, a provenance manifest, and metrics for all 10 model notebooks, including the four variants within the linear family. The loader checks artifact hashes, dataset/code/shared-helper hashes, and scikit-learn version before loading models. Do not load uploaded/untrusted joblib files.
 
-Comparisons prefer current local `Data_visualization/results/` reports and fall back to packaged metrics when those ignored files are absent on a fresh clone. Both sources require matching dataset/code/writer/shared-helper hashes and the three-class outcome schema. Stale results are marked unavailable. Charts keep evaluation cohorts separate. CSVs and source notebooks are read-only inputs.
+Comparisons prefer current local `data_visualization/results/` reports and fall back to packaged metrics when those ignored files are absent on a fresh clone. Both sources require matching dataset/code/writer/shared-helper hashes and the three-class outcome schema. Stale results are marked unavailable. Charts keep evaluation cohorts separate. CSVs and source notebooks are read-only inputs.
 
 ## Rebuild artifacts offline
 
 Only needed after changing model code, selection, or datasets. First ensure all model owners have current notebook reports, then run from the repository root with full project dependencies installed:
 
 ```bash
-/opt/miniconda3/envs/ds6001/bin/python app/export_models.py
+python app/export_models.py
 ```
 
 This reruns the consolidated linear notebook (all four variants) and the logistic notebook's tagged training/selection cells in memory, fits only earlier training rows, and refuses to export unless every held-out prediction matches the notebook's saved report. It also packages comparison metrics. Use `--rating-only` to export the selected linear variant while retaining the verified success pipeline without fitting it again. It does not rewrite notebooks or CSVs. Commit updated artifacts together with their matching source code/data.
@@ -42,11 +42,13 @@ Use the connected account and these settings after the changes are on GitHub:
 - Repository: `DS-6021-Group-2/DS6021_Group2_FinalProject`
 - Branch: **main**.
 - Main file: **app/app.py**
-- Python: **3.14**, matching ds6001; confirm the platform offers it.
+- Python: **3.14**, matching the exported models; confirm the platform offers it.
 - Dependencies: `app/requirements.txt` (matching pinned model-library versions).
 - No secrets or `.env` values are required by the app.
 
 App URL: [ds6021group2finalproject.streamlit.app](https://ds6021group2finalproject.streamlit.app/).
+
+The folder reorganization keeps `app/app.py`, `app/requirements.txt`, and the deployment branch unchanged. No Community Cloud entry-point or dependency-path change is needed. After the approved changes are pushed, reboot the app to clear cached helper modules from the previous directory layout.
 
 Do not retrain models on startup. If Python 3.14 or the pinned dependencies are unavailable on the platform, stop and choose a compatible hosting environment rather than silently loading models under different library versions. After changing import paths, [reboot the Cloud app](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/reboot-your-app) to clear modules retained by the previous process.
 
@@ -66,7 +68,7 @@ AI-assisted implementation. Tests compared all **3,871 lasso predictions** and *
 From the repository root:
 
 ```bash
-/opt/miniconda3/envs/ds6001/bin/python app/verify_models.py
+python app/verify_models.py
 ```
 
 Checks every current notebook against app inventory and packaged metrics, then verifies the loaded Lasso/logistic estimator types, notebook provenance, selected features/thresholds, held-out predictions, and live UI behavior. Full per-movie comparisons use existing local reports when available; the lasso metrics are also checked directly against the manifest. The financial pipeline has been rebuilt for all three categories; old binary artifacts and scores are rejected. UI model names and rating hyperparameter captions are read from the exported manifest to avoid stale labels.

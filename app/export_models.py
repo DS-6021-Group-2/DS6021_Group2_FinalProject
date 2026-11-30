@@ -24,7 +24,7 @@ ARTIFACTS = ROOT / 'app/artifacts'
 
 
 def export(rating_only=False):
-    spec = importlib.util.spec_from_file_location('export_reports', ROOT / 'Data_visualization/model_reports.py')
+    spec = importlib.util.spec_from_file_location('export_reports', ROOT / 'data_visualization/model_reports.py')
     reports = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(reports)
     from app.model_utils import class_probabilities, predict_classes
@@ -104,14 +104,14 @@ def export(rating_only=False):
 def package_comparisons(reports=None):
     """Refresh verified metrics only; leave fitted prediction pipelines unchanged."""
     if reports is None:
-        spec = importlib.util.spec_from_file_location('export_reports', ROOT / 'Data_visualization/model_reports.py')
+        spec = importlib.util.spec_from_file_location('export_reports', ROOT / 'data_visualization/model_reports.py')
         reports = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(reports)
     before = {p: reports.file_hash(p) for p in (ROOT / 'data').glob('*.csv')}
     # Compact, portable metrics: no duplicate prediction arrays or fitted models.
     packaged = {}
     for task in ['rating', 'success']:
-        for notebook in sorted((ROOT / f'Modeling_scripts/{task}_models').glob('*.ipynb')):
+        for notebook in sorted((ROOT / f'modeling/{task}_models').glob('*.ipynb')):
             key = notebook.stem
             report = reports.load_reports(task, [key])[key]
             report['cohort_id'] = hashlib.sha256(json.dumps([

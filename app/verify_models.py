@@ -1,4 +1,4 @@
-"""Read-only consistency and UI checks. AI-assisted; run with ds6001 from repo root."""
+"""Read-only consistency and UI checks. AI-assisted; run with the project Python environment from repo root."""
 from pathlib import Path
 import hashlib
 import json
@@ -17,11 +17,11 @@ from app.model_utils import class_probabilities, predict_classes, CLASS_LABELS, 
 
 def verify():
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in (ROOT / 'data').glob('*.csv')}
-    inventory = {str(p.relative_to(ROOT)) for p in (ROOT / 'Modeling_scripts').glob('*/*.ipynb')}
+    inventory = {str(p.relative_to(ROOT)) for p in (ROOT / 'modeling').glob('*/*.ipynb')}
     scores, statuses, _ = load_comparisons()
     # A fresh clone has only packaged results, not ignored local JSON reports.
     original_exists = Path.exists
-    results_folder = ROOT / 'Data_visualization/results'
+    results_folder = ROOT / 'data_visualization/results'
     with patch.object(Path, 'exists', lambda path: False if path.is_relative_to(results_folder) else original_exists(path)):
         portable_scores, portable_statuses, _ = load_comparisons()
     pd.testing.assert_frame_equal(scores, portable_scores)
@@ -33,7 +33,7 @@ def verify():
     assert set(packaged) == expected_keys, 'Packaged inventory differs from notebook inventory.'
     for key, report in packaged.items():
         task, _ = key.split('/')
-        local_file = ROOT / f'Data_visualization/results/{key}.json'
+        local_file = ROOT / f'data_visualization/results/{key}.json'
         if local_file.exists():
             current = json.loads(local_file.read_text())
             assert report['code_sha256'] == current['code_sha256']
@@ -51,11 +51,11 @@ def verify():
         family['linear_variants'][name]['versions']['Selected']['validation']['MAE'])
     assert family['selected_variant'] == selected_variant
     for name, member in family['linear_variants'].items():
-        assert member['notebook'] == 'Modeling_scripts/rating_models/linear_model.ipynb'
+        assert member['notebook'] == 'modeling/rating_models/linear_model.ipynb'
         for field in ['code_sha256', 'dataset_sha256', 'dependencies_sha256', 'writer_sha256']:
             assert member[field] == family[field]
-        if (ROOT / 'Data_visualization/results/rating/linear_model.json').exists():
-            local_member = json.loads((ROOT / 'Data_visualization/results/rating/linear_model.json').read_text())['linear_variants'][name]
+        if (ROOT / 'data_visualization/results/rating/linear_model.json').exists():
+            local_member = json.loads((ROOT / 'data_visualization/results/rating/linear_model.json').read_text())['linear_variants'][name]
             for version in member['versions']:
                 for field in ['test_metrics', 'train_metrics', 'validation', 'features', 'threshold']:
                     assert member['versions'][version][field] == local_member['versions'][version][field]
@@ -79,7 +79,7 @@ def verify():
             inputs[column] = inputs[column].map(lambda value: str(value) if pd.notna(value) else np.nan)
         key = Path(meta['notebook']).stem
         # Full local reports supply per-movie reference predictions; packaged reports supply metrics.
-        reference_file = ROOT / f'Data_visualization/results/{task}/{key}.json'
+        reference_file = ROOT / f'data_visualization/results/{task}/{key}.json'
         if task == 'rating':
             predicted = pipeline.predict(inputs)
             actual = rows.vote_average

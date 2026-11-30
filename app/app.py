@@ -30,12 +30,12 @@ button[data-baseweb="tab"] {font-weight:600;}
 # Cache by file modification signatures so existing results refresh without retraining.
 def input_signature():
     paths = [ROOT / 'app/model_utils.py', ROOT / 'data/model_data_rating.csv', ROOT / 'data/model_data_success.csv',
-             ROOT / 'Data_visualization/model_reports.py', ROOT / 'Modeling_scripts/helpers/financial_outcomes.py',
-             ROOT / 'Modeling_scripts/helpers/model_diagnostics.py', ROOT / 'Modeling_scripts/helpers/overlap_review.py',
-             ROOT / 'Modeling_scripts/helpers/model_workflow.py', ROOT / 'Modeling_scripts/helpers/project_policy.py']
+             ROOT / 'data_visualization/model_reports.py', ROOT / 'modeling/helpers/financial_outcomes.py',
+             ROOT / 'modeling/helpers/model_diagnostics.py', ROOT / 'modeling/helpers/overlap_review.py',
+             ROOT / 'modeling/helpers/model_workflow.py', ROOT / 'modeling/helpers/project_policy.py']
     paths += list((ROOT / 'app/artifacts').glob('*'))
-    paths += list((ROOT / 'Modeling_scripts').glob('*/*.ipynb'))
-    paths += list((ROOT / 'Data_visualization/results').glob('*/*.json'))
+    paths += list((ROOT / 'modeling').glob('*/*.ipynb'))
+    paths += list((ROOT / 'data_visualization/results').glob('*/*.json'))
     return tuple((str(p), p.stat().st_mtime_ns, p.stat().st_size) for p in sorted(paths) if p.exists())
 
 @st.cache_data(show_spinner=False)

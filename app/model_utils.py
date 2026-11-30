@@ -11,7 +11,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 import sys
-sys.path.insert(0, str(ROOT / 'Modeling_scripts' / 'helpers'))
+sys.path.insert(0, str(ROOT / 'modeling' / 'helpers'))
 from financial_outcomes import CLASS_LABELS, class_probabilities, predict_classes
 from project_policy import SUCCESS_MIN_VALIDATION_PRECISION
 LABELS = {
@@ -71,16 +71,16 @@ def load_comparisons(model_names=None):
     Reuse project report checks, including dataset, code, and report-writer hashes.
     Cohort IDs distinguish test periods/populations that must not share a chart.
     """
-    spec = importlib.util.spec_from_file_location('app_project_reports', ROOT / 'Data_visualization/model_reports.py')
+    spec = importlib.util.spec_from_file_location('app_project_reports', ROOT / 'data_visualization/model_reports.py')
     report_tools = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(report_tools)
     rows, statuses, cohorts = [], [], {}
     for task in ['rating', 'success']:
-        for notebook in sorted((ROOT / f'Modeling_scripts/{task}_models').glob('*.ipynb')):
+        for notebook in sorted((ROOT / f'modeling/{task}_models').glob('*.ipynb')):
             key = notebook.stem
             label = (model_names or {}).get((task, key), LABELS.get(key, key.replace('_', ' ').title()))
             try:
-                local_report = ROOT / f'Data_visualization/results/{task}/{key}.json'
+                local_report = ROOT / f'data_visualization/results/{task}/{key}.json'
                 if local_report.exists():
                     report = report_tools.load_reports(task, [key], 'Selected')[key]
                 else:
@@ -88,7 +88,7 @@ def load_comparisons(model_names=None):
                     if f'{task}/{key}' not in packaged:
                         raise FileNotFoundError('No packaged report for this model.')
                     report = packaged[f'{task}/{key}']
-                    for path, expected in [(ROOT / report['dataset'], report['dataset_sha256']), (ROOT / 'Data_visualization/model_reports.py', report['writer_sha256'])]:
+                    for path, expected in [(ROOT / report['dataset'], report['dataset_sha256']), (ROOT / 'data_visualization/model_reports.py', report['writer_sha256'])]:
                         if report_tools.file_hash(path) != expected:
                             raise ValueError('Packaged comparison is stale.')
                     if report_tools.notebook_code_hash(notebook) != report['code_sha256']:
