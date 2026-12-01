@@ -225,11 +225,28 @@ data/*
 !data/combined_dataset.csv
 !data/cleaned_movies.csv
 !data/model_data_success.csv
+!data/model_data_success_2026-11-04.csv
 !data/model_data_rating.csv
 data/*.tsv.gz
 .DS_Store
 data/*.tsv.gz
 
 # Regenerable model-visualization reports and optional figure exports
-Data_visualization/results/
-Data_visualization/figures/
+data_visualization/results/
+data_visualization/figures/
+
+# Local credentials and alternate environment files
+.env.*
+!.env.example
+credentials*.json
+*.pem
+*.key
+.streamlit/secrets*.toml
+
+# Additional local environments and temporary editor/output files
+.venv*/
+venv*/
+*.tmp
+*.bak
+*.swp
+*~
