@@ -40,7 +40,17 @@ def verify():
             assert report['dataset_sha256'] == current['dataset_sha256']
             assert set(report['versions']) == set(current['versions'])
             for version in report['versions']:
-                assert report['versions'][version]['test_metrics'] == current['versions'][version]['test_metrics']
+                packaged_metrics = report['versions'][version]['test_metrics']
+                local_metrics = current['versions'][version]['test_metrics']
+                # Both reports must list the same metric names.
+                assert set(packaged_metrics) == set(local_metrics), (key, version)
+                for metric in packaged_metrics:
+                    if 'Brier' in metric:
+                        # Brier can differ in the last floating-point digit (about 1e-16), so allow a tiny tolerance.
+                        assert abs(packaged_metrics[metric] - local_metrics[metric]) <= 1e-12, (key, version, metric)
+                    else:
+                        # Every other metric must still match exactly.
+                        assert packaged_metrics[metric] == local_metrics[metric], (key, version, metric)
                 assert report['versions'][version]['features'] == current['versions'][version]['features']
                 assert report['versions'][version]['threshold'] == current['versions'][version]['threshold']
     print(f'PASS: all {len(inventory)} notebooks match the comparison inventory and packaged scores.')
@@ -146,7 +156,7 @@ def verify():
         assert any(f'Alpha: {alpha:g}' in item.value for item in at.markdown)
         assert not any('Alpha' in item.value for item in at.caption)
     degree = models['rating'][0].get_params().get('preprocessor__numeric__polynomial__degree', 1)
-    feature_description = 'Quadratic features' if degree == 2 else 'Linear features'
+    feature_description = 'Quadratic (degree 2) terms' if degree == 2 else 'Linear terms'
     assert any(f'Features: {feature_description}' in item.value for item in at.markdown)
     assert not any(feature_description in item.value for item in at.caption)
     at.toggle(key='show_actual').set_value(True).run()

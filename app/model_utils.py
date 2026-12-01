@@ -121,9 +121,13 @@ def load_comparisons(model_names=None):
                 for variant, result in report['versions'].items():
                     if variant not in VARIANTS:
                         continue
-                    rows.append({'Task': task, 'Model': label, 'Version': VARIANTS[variant],
-                                 'Cohort': cohort, 'Threshold': result['threshold'],
-                                 **result['test_metrics']})
+                    row = {'Task': task, 'Model': label, 'Version': VARIANTS[variant],
+                           'Cohort': cohort, 'Threshold': result['threshold'],
+                           **result['test_metrics']}
+                    if task == 'success':
+                        # Mean validation hit precision, the score the 70% selection goal is checked against.
+                        row['Validation hit precision'] = result['validation'].get('Hit precision')
+                    rows.append(row)
                 rows.append({'Task': task, 'Model': label, 'Version': 'Baseline', 'Cohort': cohort,
                              'Threshold': None, **report['baseline_test_metrics']})
                 for name, member in report.get('linear_variants', {}).items():
@@ -190,7 +194,8 @@ def predict_movie(movie_id, models):
     for task, (pipeline, meta, frame) in models.items():
         rows = frame.loc[frame.tmdb_id.eq(movie_id)]
         if rows.empty:
-            result[task] = {'unavailable': 'Movie is outside the financially eligible cohort.'}
+            result[task] = {'unavailable': 'Movie is outside the financially eligible cohort because its budget or revenue '
+                                           'is not reported or is below the project minimum (\\$250,000 budget, \\$1,000 revenue).'}
             continue
         if not rows.release_date.ge(pd.Timestamp(meta['cutoff'])).all():
             raise ValueError('The prediction demo is limited to later-test movies.')

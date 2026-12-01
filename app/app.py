@@ -56,7 +56,7 @@ try:
     rating_meta = fitted_models['rating'][1]
     rating_params = rating_meta['selected_parameters']
     degree = rating_params.get('preprocessor__numeric__polynomial__degree', 1)
-    rating_details = 'Quadratic features' if degree == 2 else 'Linear features'
+    rating_details = 'Quadratic (degree 2) terms' if degree == 2 else 'Linear terms'
     rating_alpha = fitted_models['rating'][0].get_params().get('regression__alpha')
     success_meta = fitted_models['success'][1]
 
@@ -68,8 +68,8 @@ with st.sidebar:
     st.title('Movie Potential')
     st.caption('A movie prediction research project')
     st.success('Live model predictions · later-test movies only.')
-    st.markdown(f'**Prediction models**\n\nRatings → {rating_name}\n\nBust / moderate / hit → {success_name}')
-    st.caption('Linear predicts a rating; logistic predicts category probabilities. L1 (Lasso) and L2 (Ridge) describe how their weights are regularized.')
+    st.markdown(f'**Prediction models**\n\nRatings → {rating_name}\n\nBust / Moderate success / Hit → {success_name}')
+    st.caption('Linear predicts a rating, and logistic predicts category probabilities. L1 (Lasso) and L2 (Ridge) describe how their weights are regularized.')
     st.caption('Models are fitted offline. Opening the app never trains them.')
 
 summary = st.columns(3)
@@ -84,22 +84,56 @@ with predict_tab:
     labels = catalog.set_index('tmdb_id')['label'].to_dict()
     movie_id = st.selectbox('Choose a movie', options=catalog.tmdb_id.tolist(),
                             format_func=labels.get, index=None, placeholder='Start typing a movie title…', key='movie')
+
+    # Beat the model: optional guesses the user enters before clicking Predict.
+    user_rating = None
+    user_outcome = None
+    if movie_id is not None:
+        movie = catalog.loc[catalog.tmdb_id.eq(movie_id)].iloc[0]
+        st.markdown('**Beat the model (optional).** Enter your own prediction before clicking Predict.')
+        guess_left, guess_right = st.columns(2)
+        # Widget keys include the movie ID, so the guesses reset when a different movie is chosen.
+        user_rating = guess_left.number_input('Your viewer rating (0 to 10)', min_value=0.0, max_value=10.0,
+                                              value=None, step=0.1, format='%.1f', placeholder='Leave blank to skip',
+                                              key=f'guess_rating_{movie_id}')
+        if pd.notna(movie.success):
+            user_outcome = guess_right.selectbox('Your box-office outcome', list(CLASS_LABELS.values()), index=None,
+                                                 placeholder='Leave blank to skip', key=f'guess_outcome_{movie_id}')
+        else:
+            guess_right.caption('A box-office guess is not available because this movie is outside the financially eligible cohort.')
+
     clicked = st.button('Predict', type='primary', disabled=movie_id is None)
     if clicked:
         try:
             with st.spinner('Generating predictions…'):
                 prediction = predict_movie(movie_id, read_models(input_signature()))
-            st.session_state['movie_prediction'] = (movie_id, input_signature(), prediction)
+            # Lock the guesses together with the prediction, so later edits cannot change them.
+            # Round the rating guess to one decimal, the same precision "Your prediction" shows.
+            locked_rating = round(user_rating, 1) if user_rating is not None else None
+            locked_guess = {'rating': locked_rating, 'outcome': user_outcome}
+            st.session_state['movie_prediction'] = (movie_id, input_signature(), prediction, locked_guess)
         except (OSError, ValueError, KeyError, AssertionError) as exc:
             st.session_state.pop('movie_prediction', None)
             st.error(f'Predictions unavailable: {exc}')
     stored = st.session_state.get('movie_prediction')
     prediction = stored[2] if stored and stored[0] == movie_id and stored[1] == input_signature() else None
+    # A prediction saved by an older app version has no guess entry, so treat it as no guess.
+    guess = stored[3] if prediction and len(stored) > 3 else None
     if movie_id is not None:
-        movie = catalog.loc[catalog.tmdb_id.eq(movie_id)].iloc[0]
         st.subheader(movie.title_tmdb)
         runtime = f'{movie.runtime:g} min' if pd.notna(movie.runtime) else 'Runtime unavailable'
-        st.caption(f"Released {movie.release_date:%B %d, %Y} · {runtime}")
+        # Write the day as a plain number so dates read "February 5, 2020", not "February 05, 2020".
+        release = movie.release_date
+        st.caption(f"Released {release:%B} {release.day}, {release.year} · {runtime}")
+        # Show the locked guesses, if the user entered any, right under the release line.
+        if guess is not None:
+            guess_parts = []
+            if guess['rating'] is not None:
+                guess_parts.append(f"{guess['rating']:.1f} / 10 viewer rating")
+            if guess['outcome'] is not None:
+                guess_parts.append(guess['outcome'])
+            if guess_parts:
+                st.markdown('**Your prediction** · ' + ' · '.join(guess_parts))
 
     left, right = st.columns(2)
     with left, st.container(border=True):
@@ -117,6 +151,13 @@ with predict_tab:
         if financial and 'probability' in financial:
             st.markdown(f"**Predicted outcome: {financial['label']}**")
             st.write(' · '.join(f'{label}: {probability:.1%}' for label, probability in financial['probabilities'].items()))
+            # Explain the label when Hit has the largest probability but is still below the hit threshold.
+            probabilities = financial['probabilities']
+            largest_class = max(probabilities, key=probabilities.get)
+            if largest_class == 'Hit' and financial['label'] != 'Hit':
+                st.caption(f"Hit has the largest probability for this movie, but it is below the {financial['threshold']:.0%} "
+                           f"threshold the model needs to label a movie a Hit. The label therefore goes to the larger of "
+                           f"the Bust and Moderate success probabilities.")
         elif financial:
             st.caption(financial['unavailable'])
         st.caption(success_name)
@@ -133,24 +174,54 @@ with predict_tab:
         b.metric('Actual financial outcome', outcome)
         if pd.isna(movie.success):
             st.caption('This movie is outside the financially eligible cohort. Missing or insufficient financial data is not labeled as a bust.')
+
+        # Beat the model: compare the locked guesses with the model once both exist.
+        if guess is not None and guess['rating'] is not None:
+            # Use the ratings exactly as shown on screen (two decimals), so the gaps match what the user sees.
+            shown_actual = round(movie.vote_average, 2)
+            shown_model = round(prediction['rating']['rating'], 2)
+            user_error = round(abs(guess['rating'] - shown_actual), 2)
+            model_error = round(abs(shown_model - shown_actual), 2)
+            details = (f'Your guess was {user_error:.2f} points from the actual rating, '
+                       f'and the model was {model_error:.2f} points away.')
+            if user_error < model_error:
+                st.success('You beat the model on viewer rating. ' + details)
+            elif user_error == model_error:
+                st.info('You tied the model on viewer rating. ' + details)
+            else:
+                st.info('The model beat you on viewer rating. ' + details)
+        if guess is not None and guess['outcome'] is not None and pd.notna(movie.success):
+            actual_label = CLASS_LABELS[int(movie.success)]
+            model_label = prediction['success']['label']
+            user_correct = guess['outcome'] == actual_label
+            model_correct = model_label == actual_label
+            if user_correct and not model_correct:
+                st.success(f'You beat the model on box office. You picked {actual_label} correctly, and the model picked {model_label}.')
+            elif model_correct and not user_correct:
+                st.info(f"The model beat you on box office. The model picked {actual_label} correctly, and you picked {guess['outcome']}.")
+            elif user_correct and model_correct:
+                st.info(f'You tied the model on box office. You both picked the actual outcome, {actual_label}.')
+            else:
+                st.info(f"Neither you nor the model picked the actual outcome, {actual_label}. "
+                        f"You picked {guess['outcome']}, and the model picked {model_label}.")
     st.caption('Project benchmark: Bust: revenue/budget ≤1. Moderate success: 1<ratio<2.5. Hit: ratio ≥2.5. This is a revenue-to-budget label, not audited profitability.')
 
 with compare_tab:
     st.subheader('How do the models compare?')
     st.write('Explore every implemented model, including KNN with PCA. These are saved later-test scores, not live predictions.')
-    st.info('Compare models only on matching datasets and test periods. Each chart below is restricted to one verified evaluation cohort. Validation selects settings; later-test scores describe performance.')
+    st.info('Compare models only on matching datasets and test periods. Each chart below is restricted to one verified evaluation cohort. Validation selects settings, and later-test scores describe performance.')
     for task, title in [('rating', 'Viewer rating models'), ('success', 'Financial success models')]:
         st.markdown(f'### {title}')
         task_scores = scores.loc[scores.Task.eq(task)].copy() if not scores.empty else pd.DataFrame()
         task_status = statuses.loc[statuses.Task.eq(task)].copy()
         unavailable = task_status.loc[~task_status.Status.eq('Verified saved results')]
         if task_scores.empty:
-            st.warning('Saved results are unavailable. Models are listed below; no scores have been filled in.')
+            st.warning('Saved results are unavailable. Models are listed below, but no scores have been filled in.')
             st.dataframe(task_status[['Model', 'Status']], hide_index=True, width='stretch')
             continue
         cohort_ids = task_scores.Cohort.drop_duplicates().tolist()
         if len(cohort_ids) > 1:
-            st.warning('Multiple evaluation cohorts found. Choose one; results from different cohorts are not combined.')
+            st.warning('Multiple evaluation cohorts found. Choose one, because results from different cohorts are not combined.')
         cohort = st.selectbox('Evaluation cohort', cohort_ids, key=f'{task}_cohort',
                               format_func=lambda k, current_task=task: f"{cohorts[(current_task,k)]['Test movies']:,} test movies · from {cohorts[(current_task,k)]['Test starts']} · {k}")
         details = cohorts[(task, cohort)]
@@ -164,13 +235,24 @@ with compare_tab:
         if tuned.empty:
             st.info('No tuned-model results are saved for this cohort.')
         else:
-            columns = ['Model'] + (['Threshold'] if task == 'success' else []) + metrics
+            columns = ['Model'] + (['Threshold', 'Validation hit precision'] if task == 'success' else []) + metrics
             display = filtered[columns].rename(columns={'R2': 'R²'})
             st.dataframe(display, hide_index=True, width='stretch', column_config={c: st.column_config.NumberColumn(format='%.3f') for c in display if c != 'Model'})
             metric = st.selectbox('Chart metric', metrics, key=f'{task}_metric', format_func=lambda x: 'R²' if x == 'R2' else x)
             st.bar_chart(filtered, x='Model', y=metric, color='Type', horizontal=True,
                          x_label='Model', y_label='R²' if metric == 'R2' else metric)
         st.caption('Baseline = a model that ignores every feature and always predicts the training mean rating (ratings) or the most common class (success). Tuned model = the final validation-selected version of each model (and hit threshold for success).')
+        if task == 'success' and not baseline.empty:
+            # Explain why the baseline scores well on Hit metrics: it labels every movie a Hit.
+            success_frame = fitted_models['success'][2]
+            training_movies = success_frame.loc[success_frame.release_date.lt(pd.Timestamp(success_meta['cutoff']))]
+            training_hits = int(training_movies.success.eq(2).sum())
+            base = baseline.iloc[0]
+            st.caption(f"The baseline predicts Hit for every movie because Hit was the most common training class "
+                       f"({training_hits:,} of {len(training_movies):,} movies). Its Hit recall of {base['Hit recall']:.3f} "
+                       f"and Hit F1 of {base['Hit F1']:.3f} therefore come from labeling everything a Hit, and its "
+                       f"Macro F1 of {base['Macro F1']:.3f} and Moderate recall of {base['Moderate recall']:.3f} "
+                       f"show that it does not separate the three classes.")
         if task == 'rating':
             with st.expander('Linear model variants: OLS, Ridge, Lasso, Elastic Net'):
                 st.write('One notebook compares four linear variants on identical chronological folds. The lowest validation MAE selects the family winner used above and in Movie Predictions.')
@@ -181,14 +263,14 @@ with compare_tab:
                              hide_index=True, width='stretch')
                 st.caption('Family winner is selected from the final validation scores. Test scores do not choose it. Settings-only validation MAE is unavailable in the saved reports.')
         if not unavailable.empty:
-            st.warning('Some models have unavailable results; they remain listed here.')
+            st.warning('Some models have unavailable results. They remain listed here.')
             st.dataframe(unavailable[['Model', 'Status']], hide_index=True, width='stretch')
         with st.expander(f'What do the {task} metrics mean?'):
             if task == 'rating':
-                st.markdown('**MAE ↓:** average rating error in points. **RMSE ↓:** gives larger errors more weight. **R² ↑:** variation explained relative to the test-set mean; it can be negative.')
+                st.markdown('**MAE ↓:** average rating error in points. **RMSE ↓:** gives larger errors more weight. **R² ↑:** variation explained relative to the test-set mean, and it can be negative.')
             else:
                 st.markdown('**Hit precision:** how often predicted hits are actual hits. **Recall:** how many actual hits are found. **F1:** balances precision and recall. **Accuracy:** fraction of all correct labels. **Macro F1:** equally averages all three class F1 scores. **Moderate recall:** fraction of actual moderate movies identified. **ROC AUC:** Hit vs rest ranking. **Multiclass ROC AUC:** macro average of three one-vs-rest rankings.')
-                st.caption(f'The selection goal is ≥{SUCCESS_MIN_VALIDATION_PRECISION:.0%} mean validation hit precision, then highest hit F1. It does not guarantee {SUCCESS_MIN_VALIDATION_PRECISION:.0%} test precision. The hit threshold selects Hit when reached; otherwise the larger Bust/Moderate probability wins. Inspect moderate recall and macro F1 alongside hit metrics.')
+                st.caption(f'The selection goal is ≥{SUCCESS_MIN_VALIDATION_PRECISION:.0%} mean validation hit precision, then highest hit F1. It does not guarantee {SUCCESS_MIN_VALIDATION_PRECISION:.0%} test precision. The hit threshold selects Hit when reached. Otherwise the larger Bust/Moderate probability wins. Inspect moderate recall and macro F1 alongside hit metrics.')
     with st.expander('Model inventory and result availability'):
         st.dataframe(statuses, hide_index=True, width='stretch')
 
@@ -204,18 +286,19 @@ with about_tab:
         st.write('Predict three categories: Bust (ratio ≤1), Moderate success (1<ratio<2.5), and Hit (ratio ≥2.5). The financial cohort requires reported budget ≥ $250,000 and revenue ≥ $1,000. Hit means revenue ≥ 2.5 × budget.')
     st.markdown('### Models used for predictions')
     st.write(f'Viewer rating: {rating_name}. Financial success: {success_name}.')
-    st.write('Regularization controls the size of learned weights to help reduce overfitting. Lasso is the L1 penalty; Ridge is the L2 penalty. Both penalties can be used with linear or logistic regression.')
+    st.write('The rating model uses earlier director history and five-year lead actor activity along with genres, runtime, release timing, log budget, certification, language and sequel status. The financial/success model keeps a smaller validation-selected set of runtime, log budget, the IMDb director count, certification, release month, language, sequel status and genres, so it does not use director, actor or company history.')
+    st.write('Regularization controls the size of learned weights to help reduce overfitting. Lasso is the L1 penalty, and Ridge is the L2 penalty. Both penalties can be used with linear or logistic regression.')
     st.markdown('### Where the information comes from')
-    st.write('TMDB supplies movie characteristics, ratings, budgets, revenues, cast and companies. IMDb supplies identities and earlier director film histories; an IMDb actor supplement improves some early five-year windows.')
+    st.write('TMDB supplies movie characteristics, ratings, budgets, revenues, cast and companies. IMDb supplies identities and earlier director film histories. An IMDb actor supplement improves some early five-year windows.')
     st.markdown('### From raw data to predictions')
     st.write('Collect → combine → clean → engineer earlier-film histories → chronological validation → evaluate later movies.')
     st.write('Features include genres, runtime, release timing, log budget, smoothed earlier director success and ratings, experience counts, five-year actor/company activity, and franchise history. Current ratings and financial success are outcomes, never predictor inputs.')
     st.write('Models use a November 18, 2017 cutoff: train before it and test on or after it. Three expanding validation folds stay within training. Imputation, encoding, scaling and PCA, where used, are fitted only on each training fold.')
     with st.expander('Limitations and interpretation', expanded=True):
         st.markdown('''- Unknown budgets remain missing in rating data and are imputed from training data. Missing financial outcomes are not busts.
-- The sample favors sufficiently voted movies; histories are incomplete and use retrospective snapshots.
+- The sample favors sufficiently voted movies. Histories are incomplete and use retrospective snapshots.
 - Earlier histories update through time: this is rolling evaluation, not one frozen forecast at the split date.
 - Repeated test inspection makes findings exploratory. Model scores and hit likelihoods are not guarantees.
-- PCA was tested with KNN; clustering is not implemented in this layout.
-- Predictions use saved regularized linear and logistic pipelines fitted only on earlier training movies. The demo includes later-test movies only; financial predictions are unavailable outside the eligible financial cohort.''')
-    st.caption('DS 6021 · Group 2 · AI-assisted app layout; implementation and verification notes are in app/README.md.')
+- PCA was tested with KNN. Clustering is not implemented in this layout.
+- Predictions use saved regularized linear and logistic pipelines fitted only on earlier training movies. The demo includes later-test movies only, and financial predictions are unavailable outside the eligible financial cohort.''')
+    st.caption('DS 6021 · Group 2 · AI-assisted app layout. Implementation and verification notes are in app/README.md.')
