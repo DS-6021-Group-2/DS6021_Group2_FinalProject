@@ -152,7 +152,7 @@ The planned session is **12 minutes**, including a 30-second buffer and three mi
 | Finalize READMEs | Daniel |
 | Write the executive summary | Merasia, with team help |
 
-- Finish all deliverables in [deliverables/](../deliverables/README.md) by **December 4**.
+- Finish all deliverables in [docs/](README.md) by **December 4**.
 - Meet after the computation exam on **December 4**.
 
 ### Working presentation resources
