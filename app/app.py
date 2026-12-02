@@ -26,7 +26,7 @@ div[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;}
 button[data-baseweb="tab"] {font-weight:600;}
 .comparison-scroll {overflow-x:auto; border:1px solid #d9e2e8; border-radius:12px; margin:1rem 0;}
 .model-comparison {border-collapse:collapse; width:100%; min-width:650px; color:#1e3447; background:#fff;}
-.model-comparison caption {text-align:left; padding:14px 16px; font-weight:650; font-size:1rem; color:#1e3447;}
+.comparison-scroll .model-comparison > caption {text-align:left; padding:14px 16px; font-weight:700; font-size:1.1rem; color:#f8fafc; background:#173d4c;}
 .comparison-scroll .model-comparison th, .comparison-scroll .model-comparison td {padding:16px 14px; border-top:1px solid #e2e8ed; text-align:right; font-size:1rem; font-variant-numeric:tabular-nums;}
 .comparison-scroll .model-comparison thead th {background:#edf2f7; color:#264359; font-size:.95rem; vertical-align:bottom;}
 .comparison-scroll .model-comparison th:first-child {text-align:left; width:34%; min-width:240px;}
