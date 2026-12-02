@@ -9,6 +9,8 @@ python -m streamlit run app/app.py
 
 ## How it works
 
+Tabs open in presentation order: **About the Project → Model Comparisons → Movie Predictions**.
+
 Select a later-test movie and click **Predict**. The app loads saved fitted pipelines, uses only their predictor columns, and shows all three financial probabilities and applies the hit threshold saved in the manifest. Toggle actual results to compare. Movies outside the financial cohort receive a rating prediction but financial prediction/outcome is unavailable. They are not labeled as busts. Training movies are excluded from the demo.
 
 **Beat the model.** After choosing a movie, users can enter their own viewer rating (0 to 10) and, for finance-eligible movies, their own Bust, Moderate success or Hit outcome before clicking **Predict**. Both guesses are optional, and the app works the same when either or both are left blank. Clicking **Predict** locks the guesses and shows them under the release date as "Your prediction", so later edits do not change them until **Predict** is clicked again. When **Show actual results** is on, the app reports who was closer to the actual TMDB rating, using the ratings to two decimals as they appear on screen, and whether the user, the model, both or neither picked the actual financial outcome.
@@ -25,7 +27,9 @@ The linear notebook compares OLS, Ridge, Lasso and Elastic Net on the same train
 
 `artifacts/` contains two compact fitted pipelines, a provenance manifest, and metrics for all 10 model notebooks, including the four variants within the linear family. The loader checks artifact hashes, dataset/code/shared-helper hashes, and scikit-learn version before loading models. Do not load uploaded/untrusted joblib files.
 
-For financial models, the comparison table also shows each model's mean validation hit precision next to its threshold. Every model met the 70% selection goal on validation (0.700 to 0.719), while test hit precision ranges from 0.559 to 0.647. A caption under the financial baseline explains that it predicts Hit for every movie because Hit was the most common training class (2,029 of 5,535 movies), which is why its Hit recall (1.000) and Hit F1 (0.511) are higher than those of every tuned model.
+Comparison tables use larger, wrapping model names. The served model is marked **Used for predictions**, and the baseline appears last in gray. Rating tables show MAE, RMSE and R². Financial tables focus on macro F1, hit precision/recall/F1 and moderate recall, with percentage units where appropriate. Expand **Validation settings and additional test metrics** for hit thresholds, mean validation precision, accuracy and AUC metrics; the chart selector still includes all metrics. **Full results table · sort or download** preserves the interactive table and its original numeric values.
+
+Every financial model met the 70% selection goal on validation (0.700 to 0.719), while test hit precision ranges from 0.559 to 0.647. A caption under the financial baseline explains that it predicts Hit for every movie because Hit was the most common training class (2,029 of 5,535 movies), which is why its Hit recall (1.000) and Hit F1 (0.511) are higher than those of every tuned model.
 
 The About tab states which predictors each served model uses. The rating model uses earlier director history and five-year lead actor activity, and the financial model uses a smaller validation-selected set that does not include director, actor or company history.
 
