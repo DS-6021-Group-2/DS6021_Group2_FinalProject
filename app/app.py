@@ -1,5 +1,6 @@
 """Streamlit layout for the DS 6021 project. AI-assisted; see README.md."""
 from pathlib import Path
+from html import escape
 import sys
 
 import pandas as pd
@@ -23,9 +24,61 @@ st.markdown('''<style>
 .hero p {color:#d2e5e7; max-width:680px; margin:.4rem 0;}
 div[data-testid="stMetricValue"] {font-variant-numeric:tabular-nums;}
 button[data-baseweb="tab"] {font-weight:600;}
+.comparison-scroll {overflow-x:auto; border:1px solid #d9e2e8; border-radius:12px; margin:1rem 0;}
+.model-comparison {border-collapse:collapse; width:100%; min-width:650px; color:#1e3447; background:#fff;}
+.comparison-scroll .model-comparison > caption {text-align:left; padding:14px 16px; font-weight:700; font-size:1.1rem; color:#f8fafc; background:#173d4c;}
+.comparison-scroll .model-comparison th, .comparison-scroll .model-comparison td {padding:16px 14px; border-top:1px solid #e2e8ed; text-align:right; font-size:1rem; font-variant-numeric:tabular-nums;}
+.comparison-scroll .model-comparison thead th {background:#edf2f7; color:#264359; font-size:.95rem; vertical-align:bottom;}
+.comparison-scroll .model-comparison th:first-child {text-align:left; width:34%; min-width:240px;}
+.comparison-scroll .model-comparison tbody th {font-weight:normal; vertical-align:middle;}
+.model-comparison .comparison-model-name {display:block; font-size:1.2rem; font-weight:700; line-height:1.35; overflow-wrap:anywhere;}
+.model-comparison .comparison-model-detail {display:block; font-size:.9rem; line-height:1.4; margin-top:5px; color:#536b7e;}
+.model-comparison .prediction-model {background:#edf8f5;}
+.model-comparison .comparison-badge {display:inline-block; margin-top:7px; padding:3px 8px; background:#d3eee5; color:#155c48; border-radius:5px; font-size:.78rem; font-weight:650;}
+.model-comparison .baseline-row {background:#f3f5f7; border-top:2px solid #cad5df;}
 </style>
 <div class="hero"><div class="eyebrow">DS 6021 · GROUP 2</div>
 <h1>Movie Potential</h1><p>Two perspectives on a movie: how viewers rate it, and how it performs at the box office.</p></div>''', unsafe_allow_html=True)
+
+
+def comparison_table(frame, columns, title, table_key, percentages=(), highlight_model=None,
+                     highlight_label='Used for predictions'):
+    """Readable, escaped HTML table; formatting never changes the saved scores."""
+    rows = []
+    for _, row in frame.iterrows():
+        name = str(row['Model'])
+        baseline = row.get('Type') == 'Baseline'
+        primary, _, detail = name.partition(' · ')
+        if baseline:
+            primary, detail = 'Baseline', name.removeprefix('Baseline (').removesuffix(')')
+        elif 'regularization (' in detail and detail.endswith(')'):
+            detail, variant = detail.rsplit(' (', 1)
+            primary += f' ({variant[:-1]})'
+        selected = name == highlight_model
+        style = 'baseline-row' if baseline else 'prediction-model' if selected else ''
+        model = f'<span class="comparison-model-name">{escape(primary)}</span>'
+        if detail:
+            model += f'<span class="comparison-model-detail">{escape(detail)}</span>'
+        if selected:
+            model += f'<span class="comparison-badge">{escape(highlight_label)}</span>'
+        cells = [f'<th scope="row">{model}</th>']
+        for key in columns:
+            value = row[key]
+            if pd.isna(value):
+                shown = '—'
+            elif key == 'Family winner':
+                shown = 'Selected' if value else '—'
+            else:
+                shown = f'{value:.1%}' if key in percentages else f'{value:.3f}'
+            cells.append(f'<td data-metric="{escape(key, quote=True)}">{escape(shown)}</td>')
+        rows.append(f'<tr class="{style}" data-model="{escape(name, quote=True)}">' + ''.join(cells) + '</tr>')
+    headers = '<th scope="col">Model</th>' + ''.join(
+        f'<th scope="col">{escape(label)}</th>' for label in columns.values())
+    st.markdown(f'<div class="comparison-scroll" role="region" aria-label="{escape(title, quote=True)}" tabindex="0">'
+                f'<table class="model-comparison" data-table="{escape(table_key, quote=True)}">'
+                f'<caption>{escape(title)}</caption><thead><tr>{headers}</tr></thead>'
+                '<tbody>' + ''.join(rows) + '</tbody></table></div>', unsafe_allow_html=True)
+
 
 # Cache by file modification signatures so existing results refresh without retraining.
 def input_signature():
@@ -76,7 +129,7 @@ summary = st.columns(3)
 summary[0].metric('Rated test movies', f'{len(catalog):,}')
 summary[1].metric('Finance-eligible test movies', f'{catalog.success.notna().sum():,}')
 summary[2].metric('Models in comparison', str(len(statuses)))
-predict_tab, compare_tab, about_tab = st.tabs(['Movie Predictions', 'Model Comparison', 'About the Project'])
+about_tab, compare_tab, predict_tab = st.tabs(['About the Project', 'Model Comparisons', 'Movie Predictions'])
 
 with predict_tab:
     st.subheader('Explore a movie')
@@ -230,14 +283,43 @@ with compare_tab:
         baseline_name = 'Baseline (predicts mean rating)' if task == 'rating' else 'Baseline (predicts most common class)'
         tuned = in_cohort.loc[in_cohort.Version.eq('Validation-selected')].assign(Type='Tuned model')
         baseline = in_cohort.loc[in_cohort.Version.eq('Baseline')].head(1).assign(Model=baseline_name, Type='Baseline')
-        filtered = pd.concat([baseline, tuned], ignore_index=True)
+        prediction_name = rating_name if task == 'rating' else success_name
+        served = tuned.loc[tuned.Model.eq(prediction_name)]
+        alternatives = tuned.loc[~tuned.Model.eq(prediction_name)]
+        filtered = pd.concat([served, alternatives, baseline], ignore_index=True)
         metrics = ['MAE', 'RMSE', 'R2'] if task == 'rating' else ['Macro F1', 'Moderate recall', 'Moderate F1', 'Hit precision', 'Hit recall', 'Hit F1', 'Accuracy', 'Balanced accuracy', 'ROC AUC', 'Multiclass ROC AUC']
         if tuned.empty:
             st.info('No tuned-model results are saved for this cohort.')
         else:
-            columns = ['Model'] + (['Threshold', 'Validation hit precision'] if task == 'success' else []) + metrics
-            display = filtered[columns].rename(columns={'R2': 'R²'})
-            st.dataframe(display, hide_index=True, width='stretch', column_config={c: st.column_config.NumberColumn(format='%.3f') for c in display if c != 'Model'})
+            if task == 'rating':
+                comparison_table(filtered, {'MAE': 'MAE ↓', 'RMSE': 'RMSE ↓', 'R2': 'R² ↑'},
+                                 'Viewer ratings · later-test scores', 'rating-test', highlight_model=prediction_name)
+                st.caption('Lower MAE/RMSE is better; higher R² is better. Errors are in rating points on the 0–10 scale.')
+            else:
+                comparison_table(filtered, {'Macro F1': 'Macro F1 ↑', 'Hit precision': 'Hit precision ↑',
+                                           'Hit recall': 'Hit recall ↑', 'Hit F1': 'Hit F1 ↑',
+                                           'Moderate recall': 'Moderate recall ↑'},
+                                 'Financial success · later-test scores', 'success-test',
+                                 percentages={'Hit precision', 'Hit recall', 'Moderate recall'}, highlight_model=prediction_name)
+                st.caption('Higher is better. F1 scores run from 0 to 1; precision and recall are percentages. Macro F1 gives all three categories equal weight.')
+                with st.expander('Validation settings and additional test metrics'):
+                    st.write('Validation scores were used to choose settings. The test scores above measure performance on separate later movies.')
+                    comparison_table(tuned, {'Threshold': 'Hit probability threshold',
+                                             'Validation hit precision': 'Mean validation hit precision'},
+                                     'Validation settings · goal: at least 70% mean hit precision', 'success-validation',
+                                     percentages={'Threshold', 'Validation hit precision'})
+                    comparison_table(filtered, {'Accuracy': 'Accuracy ↑', 'Balanced accuracy': 'Balanced accuracy ↑',
+                                                'Moderate F1': 'Moderate F1 ↑', 'ROC AUC': 'Hit vs rest AUC ↑',
+                                                'Multiclass ROC AUC': 'Multiclass AUC ↑'},
+                                     'Additional later-test scores', 'success-additional',
+                                     percentages={'Accuracy', 'Balanced accuracy'}, highlight_model=prediction_name)
+            st.caption('The tinted row marks the model used in Movie Predictions. The gray baseline row provides a simple reference; it is not a trained movie-feature model.')
+            with st.expander('Full results table · sort or download'):
+                columns = ['Model'] + (['Threshold', 'Validation hit precision'] if task == 'success' else []) + metrics
+                full_results = filtered[columns].rename(columns={'R2': 'R²'})
+                st.dataframe(full_results, hide_index=True, width='stretch',
+                             column_config={column: st.column_config.NumberColumn(format='%.3f')
+                                            for column in full_results.columns if column != 'Model'})
             metric = st.selectbox('Chart metric', metrics, key=f'{task}_metric', format_func=lambda x: 'R²' if x == 'R2' else x)
             st.bar_chart(filtered, x='Model', y=metric, color='Type', horizontal=True,
                          x_label='Model', y_label='R²' if metric == 'R2' else metric)
@@ -259,8 +341,10 @@ with compare_tab:
                 version = st.selectbox('Linear comparison version', list(VARIANTS.values()),
                                        index=list(VARIANTS.values()).index('Validation-selected'), key='linear_version')
                 members = in_cohort.loc[in_cohort.Version.eq('Linear variant · ' + version)]
-                st.dataframe(members[['Model', 'Validation MAE', 'MAE', 'RMSE', 'R2', 'Family winner']].rename(columns={'R2': 'R²'}),
-                             hide_index=True, width='stretch')
+                comparison_table(members, {'Validation MAE': 'Validation MAE ↓', 'MAE': 'Test MAE ↓',
+                                           'RMSE': 'Test RMSE ↓', 'R2': 'Test R² ↑', 'Family winner': 'Selected variant'},
+                                 f'Linear variants · {version}', 'rating-linear-variants',
+                                 highlight_model=rating_meta['selected_variant'], highlight_label='Selected linear variant')
                 st.caption('Family winner is selected from the final validation scores. Test scores do not choose it. Settings-only validation MAE is unavailable in the saved reports.')
         if not unavailable.empty:
             st.warning('Some models have unavailable results. They remain listed here.')

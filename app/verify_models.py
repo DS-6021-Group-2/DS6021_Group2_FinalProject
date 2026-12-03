@@ -5,6 +5,7 @@ import json
 import sys
 import types
 from unittest.mock import patch
+from xml.etree import ElementTree
 
 import numpy as np
 import pandas as pd
@@ -13,6 +14,15 @@ from streamlit.testing.v1 import AppTest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.model_utils import class_probabilities, predict_classes, CLASS_LABELS, ROOT, load_movie_catalog, load_comparisons, load_prediction_models, model_description
+
+
+def rendered_comparison(at, key):
+    """Read the displayed table so rounded values and percentage units are checked."""
+    markup = next(item.value for item in at.markdown if f'data-table="{key}"' in item.value)
+    table = ElementTree.fromstring(markup).find('table')
+    return {row.attrib['data-model']: {cell.attrib['data-metric']: ''.join(cell.itertext())
+                                      for cell in row.findall('td')}
+            for row in table.findall('tbody/tr')}
 
 
 def verify():
@@ -122,24 +132,37 @@ def verify():
         else:
             sys.modules['model_utils'] = previous_module
     assert not at.exception, at.exception
+    assert [tab.label for tab in at.tabs] == ['About the Project', 'Model Comparisons', 'Movie Predictions']
     assert any(m.label == 'Models in comparison' and m.value == str(len(inventory)) for m in at.metric)
     assert any(rating_name in item.value and success_name in item.value for item in at.markdown)
     assert any(rating_name == item.value for item in at.caption)
     assert any(success_name == item.value for item in at.caption)
     assert not any('Select a movie and click Predict' in item.value for item in at.caption)
     for task, name in [('rating', rating_name), ('success', success_name)]:
-        table = next(item.value for item in at.dataframe
-                     if 'Model' in item.value.columns and ('MAE' if task == 'rating' else 'Macro F1') in item.value.columns)
-        assert name in set(table.Model)
+        table = rendered_comparison(at, f'{task}-test')
+        assert name in table
+        assert list(table)[0] == name
+        assert list(table)[-1].startswith('Baseline')
+        baseline = next(report['baseline_test_metrics'] for key, report in packaged.items() if key.startswith(task + '/'))
+        for metric, shown in table[list(table)[-1]].items():
+            expected = f'{baseline[metric]:.1%}' if metric in ['Hit precision', 'Hit recall', 'Moderate recall'] else f'{baseline[metric]:.3f}'
+            assert shown == expected, (task, metric, shown, expected)
+        for metric, shown in table[name].items():
+            value = models[task][1]['test_metrics'][metric]
+            expected = f'{value:.1%}' if metric in ['Hit precision', 'Hit recall', 'Moderate recall'] else f'{value:.3f}'
+            assert shown == expected, (task, metric, shown, expected)
+    assert any(item.label == 'Validation settings and additional test metrics' for item in at.expander)
+    validation = rendered_comparison(at, 'success-validation')
+    assert validation[success_name]['Threshold'] == f"{models['success'][1]['threshold']:.1%}"
     assert any(item.label == 'Linear model variants: OLS, Ridge, Lasso, Elastic Net' for item in at.expander)
     assert set(scores.loc[scores.Version.eq('Linear variant · Validation-selected'), 'Model']) == set(estimators)
     for display_version, report_version in [('Validation-selected', 'Selected'), ('Original', 'Original')]:
         at.selectbox(key='linear_version').set_value(display_version).run()
         assert not at.exception, at.exception
-        table = next(item.value for item in at.dataframe if 'Family winner' in item.value.columns).set_index('Model')
-        assert set(table.index) == set(estimators)
+        table = rendered_comparison(at, 'rating-linear-variants')
+        assert set(table) == set(estimators)
         for name, member in family['linear_variants'].items():
-            np.testing.assert_allclose(table.loc[name, 'MAE'], member['versions'][report_version]['test_metrics']['MAE'], rtol=0, atol=1e-12)
+            assert table[name]['MAE'] == f"{member['versions'][report_version]['test_metrics']['MAE']:.3f}"
     at.selectbox(key='linear_version').set_value('Validation-selected').run()
     known = catalog.loc[catalog.success.notna()].iloc[0]
     at.selectbox(key='movie').set_value(int(known.tmdb_id)).run()
