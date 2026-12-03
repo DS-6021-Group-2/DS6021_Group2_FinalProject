@@ -1,7 +1,9 @@
-"""Nested chronological ablation of ALL nine director-history predictors.
+"""Test whether the nine director-history features improve the rating and success models.
 
-Only the original training period is evaluated; the project's later test set is
-never scored or used for selection. Both arms independently retune the same grid.
+Each model is compared with and without those features, using nested
+chronological cross-validation on the training data only. The test set
+is never scored or used to make choices. Both versions get their own
+hyperparameter search over the same grid.
 """
 from pathlib import Path
 import os
@@ -37,7 +39,11 @@ def load_model_spec(task, key):
 
 
 def history_arms(features, excluded=()):
-    """Keep identical non-history inputs; restore all nine history fields in With."""
+    """Return the two feature lists to compare: without and with director history.
+
+    Both lists share the same non-history features, apart from any excluded ones.
+    The second list adds all nine director-history features.
+    """
     history = set(DIRECTOR_HISTORY_FEATURES)
     assert history <= set(features)
     nonhistory = [c for c in features if c not in history and c not in excluded]
@@ -56,7 +62,6 @@ def _tune_rating(factory, columns, x, y, splits, grid):
 
 
 def _tune_success(factory, columns, x, y, splits, grid):
-    # Include the original reference, even if a user later edits it out of the grid.
     original = factory(columns).get_params()
     keys = sorted({key for params in ParameterGrid(grid) for key in params})
     candidates, signatures = [], set()
@@ -69,7 +74,7 @@ def _tune_success(factory, columns, x, y, splits, grid):
         candidate_rows = []
         for fold,(fit,val) in enumerate(splits,1):
             model = factory(columns).set_params(**params)
-            # An unconverged candidate is excluded, not silently scored as valid.
+            # Drop settings that fail to converge instead of scoring them.
             try:
                 with warnings.catch_warnings():
                     warnings.simplefilter('error',ConvergenceWarning)
@@ -93,7 +98,7 @@ def _tune_success(factory, columns, x, y, splits, grid):
     if len(eligible):winner=eligible.iloc[0]
     else:
         reference=means.loc[means.Candidate.eq(0)&means.Threshold.eq(BASE_THRESHOLD)]
-        assert len(reference)==1, 'Reference did not converge; do not substitute an arbitrary fallback.'
+        assert len(reference)==1, 'The default settings did not converge, so there is no fallback model.'
         winner=reference.iloc[0]
     return {'parameters':candidates[int(winner.Candidate)],'threshold':float(winner.Threshold),
             'inner_hit_precision':float(winner.Hit_precision),'inner_hit_F1':float(winner.Hit_F1),
@@ -143,7 +148,7 @@ def summarize(results):
 
 
 def save_comparison(results):
-    """Persist audit details as ignored JSON; never rewrite a dataset CSV."""
+    """Save run settings and fold-level results to a git ignored JSON."""
     import hashlib
     from project_policy import CUTOFF_DATE
     output=ROOT/'data_visualization/results/director_history_comparison.json'

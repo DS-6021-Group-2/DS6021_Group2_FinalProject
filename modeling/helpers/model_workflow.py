@@ -1,7 +1,8 @@
-"""Shared notebook workflow: chronological tuning, evaluation and reporting.
+"""Tuning, evaluation and reporting code shared by the model notebooks.
 
-AI-assisted refactor. Estimators/preprocessing stay visible in each notebook.
-No dataset is written. Only training folds select features, parameters or thresholds.
+AI-assisted refactor. Each notebook still defines its own estimator and
+preprocessing. Nothing here writes to the datasets. Features, settings and
+thresholds are chosen using training folds only.
 """
 from pathlib import Path
 import importlib.util
@@ -43,7 +44,10 @@ CONTROL_NAMES = [
 
 
 def chronological_folds(dates, n_splits):
-    """Split unique dates: equal release dates never cross a fold boundary."""
+    """Make time-ordered folds by splitting on unique release dates.
+
+    Movies released on the same day always land in the same fold.
+    """
     unique = np.sort(dates.unique())
     splits, periods = [], []
     for fold, (earlier, later) in enumerate(TimeSeriesSplit(n_splits=n_splits).split(unique), 1):
@@ -60,7 +64,7 @@ def chronological_folds(dates, n_splits):
 
 
 def load_data(path, task, cutoff, n_splits):
-    """Read the canonical feature table; validate targets/exclusions and split dates."""
+    """Load and check the feature table, then split it into training and test by release date."""
     assert task in ['rating', 'success']
     assert isinstance(n_splits, int) and n_splits >= 2
     movies = pd.read_csv(path, parse_dates=['release_date'])
@@ -135,7 +139,7 @@ def _scoring(classification):
 
 
 def _joint_search(factory, data, controls, search, groups, scoring):
-    """Reuse the all-feature search, then compare every setting in other groups."""
+    """Score every grid setting on every feature group reusing the all-features search."""
     configurations, labels = {'Initial settings': {}}, {}
     initial = factory(data['FEATURE_COLUMNS']).get_params()
     for parameters in ParameterGrid(controls['PARAM_GRID']):
@@ -162,7 +166,10 @@ def _joint_search(factory, data, controls, search, groups, scoring):
 
 
 def _bounded_search(factory, data, controls, search, groups, classification):
-    """Preserve the original initial/best-settings feature and threshold search."""
+    """Score each feature group with the default settings and the grid-search winner.
+
+    For the success model, every threshold is scored as well.
+    """
     configurations = {'Initial settings': {}}
     initial = factory(data['FEATURE_COLUMNS']).get_params()
     if any(initial[k] != v for k, v in search.best_params_.items()):
@@ -211,9 +218,11 @@ def _select_reference(folds, controls, classification):
 
 
 def train_models(factory, data, controls, joint_search=False):
-    """One entry point; retain original/settings/before-trim/selected references.
+    """Run the full model selection and return everything the notebook needs.
 
-    Search functions receive training data only, never X_test/y_test.
+    Keeps the default model, the grid-search model, the model before overlap
+    trimming, and the final model so they can be compared. The searches only
+    see training data, never test data.
     """
     config = {k: controls[k] for k in CONTROL_NAMES if k in controls}
     classification = data['task'] == 'success'
@@ -258,7 +267,7 @@ def train_models(factory, data, controls, joint_search=False):
     selected.fit(data['X_train'], data['y_train'])
     original_folds = folds.loc[folds.Settings.eq('Initial settings')].copy()
     if classification:original_folds = original_folds.loc[original_folds.Threshold.eq(config['BASE_THRESHOLD'])]
-    # The original settings need not be in a user-edited grid. Preserve baseline CV honestly.
+    # If the grid leaves out the default settings, score the defaults separately so the baseline is still reported.
     if original_folds.empty:
         original_rows = []
         for name, columns in groups.items():
@@ -290,14 +299,14 @@ def show_validation(ns, details=False):
     row = {m: ns['winner'][m] for m in metrics}
     row['Predictors'] = len(ns['selected_feature_columns'])
     if classification:row['Hit threshold'] = ns['selected_threshold']
-    print('Selected using three earlier-to-later folds inside training.' if ns['N_VALIDATION_SPLITS']==3 else f"Selected using {ns['N_VALIDATION_SPLITS']} chronological training folds.")
+    print('Chosen using 3 time-ordered folds within the training data.' if ns['N_VALIDATION_SPLITS']==3 else f"Chosen using {ns['N_VALIDATION_SPLITS']} time-ordered folds within the training data.")
     display(pd.DataFrame([row]).round(4))
     print('Parameters:', ns['selected_parameters'] or 'Original settings')
     print(ns['overlap_review']['status'])
     if classification and not ns['precision_requirement_met']:
-        print('The validation precision requirement was infeasible; the reference is retained and does not meet the goal.')
+        print('No version reached the precision requirement in validation, so the reference model was kept. It does not meet the goal.')
     if details:
-        print('Optional candidate details (selection estimates, not independent evaluation).')
+        print('Candidate details. These scores were used to choose the model, so they are not an independent evaluation.')
         display(ns['tuning_periods'])
         display(ns['improvement_summary'].head(12).round(4))
         display(ns['overlap_review']['candidates'].sort_values('Predictors').head(12).round(4))
@@ -313,7 +322,7 @@ def _metrics_for(ns, estimator, x, actual, threshold):
 
 
 def show_results(ns, extra=False, coefficients=False):
-    """One default results table, one task-appropriate plot; optional extras."""
+    """Show a results table and a plot for the selected model with optional extra comparisons."""
     from IPython.display import display
     import matplotlib.pyplot as plt
     classification = ns['task'] == 'success'
@@ -339,7 +348,7 @@ def show_results(ns, extra=False, coefficients=False):
     fig.tight_layout(); plt.show()
     if 'pca' in ns['model'].named_steps:show_pca_comparison(ns)
     if extra:
-        print('Optional intermediate references; original, settings-only and before-trim results remain in saved reports.')
+        print('Test scores for the earlier versions (default settings, tuned settings, before trimming). These are also in the saved reports.')
         for name, key, value in [('Original','initial_model',ns.get('BASE_THRESHOLD')), ('Settings only','settings_model',ns.get('BASE_THRESHOLD')), ('Before overlap trim','overlap_reference_model',ns['overlap_reference_threshold'])]:
             metrics, _ = _metrics_for(ns, ns[key], ns['X_test'], ns['y_test'], value)
             rows.append({'Model': name, 'Split': 'Test', **metrics})
@@ -353,7 +362,8 @@ def show_results(ns, extra=False, coefficients=False):
 
 
 def show_pca_comparison(ns):
-    """One fixed-settings PCA ablation; validation only, no new test inspection."""
+    """Compare KNN with and without PCA on the validation folds, 
+    using default settings and the training set only."""
     from IPython.display import display
     rows = []
     for name in ['KNN without PCA', 'KNN with PCA']:
@@ -366,8 +376,8 @@ def show_pca_comparison(ns):
     ns['pca_ablation'] = pd.DataFrame(rows)
     metrics = ['Macro F1', 'Hit precision', 'Hit F1'] if ns['task']=='success' else ['MAE','RMSE','R2']
     pca = ns['model'].named_steps['pca']
-    print(f'PCA retains {pca.n_components_} components / {pca.explained_variance_ratio_.sum():.1%} of training input variance.')
-    print('Fixed original settings and full inputs: mean chronological validation scores, with versus without PCA.')
+    print(f'PCA keeps {pca.n_components_} components, explaining {pca.explained_variance_ratio_.sum():.1%} of the variance in the training inputs.')
+    print('Mean validation scores with and without PCA (default settings, all features).')
     display(ns['pca_ablation'].groupby('Version', sort=False)[metrics].mean().round(4))
 
 
@@ -381,12 +391,15 @@ def show_coefficients(ns):
     for i, values in enumerate(coefficients):
         for j in np.argsort(-abs(values))[:10]:
             rows.append({'Class': i if len(coefficients)>1 else 'Rating', 'Feature': names[j], 'Coefficient': values[j]})
-    print('Optional largest coefficients. Scales and correlated inputs limit direct importance/causal interpretation.')
+    print('Largest coefficients. Features are on different scales and some are correlated, so this is not an importance ranking and does not show cause and effect.')
     display(pd.DataFrame(rows))
 
 
 def show_diagnostics_summary(ns):
-    """Default: short safeguards + before/after overlap; full tables opt in."""
+    """Show a short summary of the diagnostic checks and the overlap review.
+
+    Set SHOW_DIAGNOSTIC_DETAILS = True to show every table.
+    """
     from IPython.display import display
     if ns.get('SHOW_DIAGNOSTIC_DETAILS', False):
         d = show_diagnostics(ns)
@@ -395,17 +408,17 @@ def show_diagnostics_summary(ns):
         c = d['collinearity']['summary'].iloc[0]
         missing = d['missingness']['Missing training']
         rows = [
-            {'Check':'Programmed data/chronology safeguards','Result':'PASS; historical availability still unverified'},
-            {'Check':'Remaining overlap','Result':f"{int(d['collinearity']['vif'].VIF.ge(10).sum())} inputs have VIF ≥10; coefficients need cautious interpretation"},
+            {'Check':'Data and date-order checks','Result':'Passed. Whether each feature was really known before release has not been verified.'},
+            {'Check':'Overlapping inputs','Result':f"{int(d['collinearity']['vif'].VIF.ge(10).sum())} inputs have VIF ≥ 10, so read coefficients with care"},
             {'Check':'Missing training inputs','Result':f'{missing.idxmax()}: {int(missing.max())} missing' if missing.max() else 'None'},
             {'Check':'Numerical fitting','Result':d['estimator'].to_dict('records')[0]},
-            {'Check':'Generalization limits','Result':'Later movies, missing finances and retrospective histories can differ; use training validation for changes'},
+            {'Check':'Limits','Result':'Later movies may differ, some budgets are missing, and director histories were compiled after the fact. Test any changes with training validation.'},
         ]
         display(pd.DataFrame(rows))
         cols=['Stage','Predictors','Transformed inputs','VIF >=10','Maximum VIF','Removed']
-        print('Overlap review: fewer redundant inputs; high VIF alone does not invalidate predictions.')
+        print('Overlap review, before and after trimming. A high VIF makes coefficients harder to read but does not by itself make predictions worse.')
         with pd.option_context('display.max_colwidth', None):display(d['overlap_comparison'][cols].round(3))
-        print('Next: compare further experiments only inside chronological training validation. Full technical tables are in diagnostic_results; set SHOW_DIAGNOSTIC_DETAILS=True to display them.')
+        print('Test any further changes with chronological validation on the training data. The full tables are in diagnostic_results; set SHOW_DIAGNOSTIC_DETAILS = True to show them.')
     ns['diagnostic_results'] = d
     return d
 
@@ -418,7 +431,10 @@ def save_report(ns, notebook_path):
 
 
 def compare_director_rating_history(factory, data):
-    """Shared fixed-settings experiment; only chronological training folds are used."""
+    """Compare the rating model with and without the director rating-history features.
+
+    Uses default settings and chronological training folds only.
+    """
     rows=[]
     groups={'Without director rating history':[c for c in data['FEATURE_COLUMNS'] if c not in DIRECTOR_RATING_FEATURES],
             'With director rating history':data['FEATURE_COLUMNS']}

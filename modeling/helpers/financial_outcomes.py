@@ -1,6 +1,7 @@
-"""Shared financial labels and three-class metrics (AI-assisted).
+"""Financial outcome labels and metrics for the three-class success model (AI-assisted).
 
-These codes are categories, not a continuous success score. Histories count hits.
+The labels (Bust, Moderate success, Hit) are categories, not a ranked score.
+Director success histories are based on counts of prior hits.
 """
 import numpy as np
 import pandas as pd
@@ -27,8 +28,8 @@ def financial_labels(budget, revenue):
 
 
 def class_probabilities(estimator, x):
-    """Align estimator outputs to the documented [Bust, Moderate, Hit] order."""
-    assert set(estimator.classes_) == set(CLASSES), 'Fit all three financial classes.'
+    """Return predicted probabilities with columns in [Bust, Moderate, Hit] order."""
+    assert set(estimator.classes_) == set(CLASSES), 'The model must be trained on all three classes.'
     result = estimator.predict_proba(x)[:, [list(estimator.classes_).index(c) for c in CLASSES]]
     validate_probabilities(result)
     return result
@@ -43,10 +44,13 @@ def validate_probabilities(probabilities):
 
 
 def predict_classes(probabilities, hit_threshold=0.5):
-    """Precision-oriented decision: hit above threshold, otherwise stronger non-hit.
+    """Turn class probabilities into class labels.
 
-    None uses ordinary three-class argmax. A thresholded hit can differ from argmax;
-    probabilities remain unchanged, and moderate success remains a real third class.
+    A movie is labeled a hit when its hit probability is at least hit_threshold.
+    Otherwise it gets whichever non-hit class (Bust or Moderate success) is more likely.
+
+    If hit_threshold is None, this uses a plain argmax over all three classes.
+    The probabilities themselves remain unchanged.
     """
     p = validate_probabilities(probabilities)
     if hit_threshold is None:
@@ -63,7 +67,7 @@ def financial_metrics(actual, predicted, probabilities):
         actual, predicted, labels=CLASSES, zero_division=0,
     )
     hit_actual = actual == HIT_CLASS
-    # Keep ROC AUC explicitly hit-vs-rest; add multiclass macro OvR separately.
+    # 'ROC AUC' is hit vs. everything else; 'Multiclass ROC AUC' averages one-vs-rest over all three classes.
     result = {'Accuracy': float(accuracy_score(actual, predicted)),
               'Balanced accuracy': float(balanced_accuracy_score(actual, predicted)),
               'Macro F1': float(f1_score(actual, predicted, labels=CLASSES, average='macro', zero_division=0)),

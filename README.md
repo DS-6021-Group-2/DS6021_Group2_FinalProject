@@ -9,66 +9,64 @@ We predict two things from movie characteristics and earlier film history:
 - **Viewer rating:** the movie's TMDB `vote_average`.
 - **Financial success:** **bust** (revenue/budget ≤1), **moderate success** (1<ratio<2.5), or **hit** (ratio ≥2.5).
 
+
 ## Start here
 
-The datasets are already saved. Start with linear or logistic regression; collection notebooks are only needed when rebuilding the data.
+The datasets are already in the repo, so no extra data collection is necessary. The simplest way to see the results is the Streamlit link above. More information about the dashboard can be found here: [App guide](app/README.md).
 
-| I want to… | Open |
-|---|---|
-| Run the prediction app | [App guide](app/README.md) |
-| Predict viewer ratings | [Linear rating model](modeling/rating_models/linear_model.ipynb) |
-| Predict financial categories | [Logistic success model](modeling/success_models/logistic_regression.ipynb) |
-| Compare the other models | [Modeling guide](modeling/README.md) |
-| Understand the datasets or variables | [Dataset guide](data/README.md) · [Codebook](docs/CODEBOOK.md) |
+To compare models, start with these two notebooks:
 
-Use the [project environment](#environment-and-running-the-project) and run notebooks from their own folders, from top to bottom. No particular kernel name is required.
+[Linear rating model](modeling/rating_models/linear_model.ipynb) compares OLS, Ridge, Lasso, and Elastic Net regressions for predicting ratings
 
-## How the project fits together
+[Logistic success model](modeling/success_models/logistic_regression.ipynb) predicts financial success based on the classes mentioned above
+
+The [Modeling guide](modeling/README.md) compares the other models we tried, and the [Dataset guide](data/README.md) and [Codebook](docs/CODEBOOK.md) explain the variables we used. 
+
+
+## How the project is organized
+
+The pipeline used is as follows:
 
 **Collect → combine → clean → create features → train and compare models**
 
-| Folder | Purpose |
-|---|---|
-| [Collection and cleaning](data_processing/README.md) | Get the source data, join movies to directors, and prepare financial labels. |
-| [Feature engineering](feature_engineering/README.md) | Build the two model datasets. |
-| [App](app/README.md) | Saved L1-regularized linear (Lasso) and L2-regularized logistic predictions, model comparisons, and project context. |
-| [Modeling](modeling/README.md) | Separate rating regressors and three-class financial classifiers. |
-| [Visualizations](data_visualization/README.md) | Compare all model results and inspect prediction errors. |
-| [Data](data/README.md) | Saved source files and model inputs. |
-| [Tests](tests/README.md) | Optional model and data verification checks. |
-| [Documentation](docs/README.md) | Codebook, project log, executive summary, and AI usage documentation. |
 
-Feature engineering produces **`model_data_rating.csv`** (13,276 movies) and **`model_data_success.csv`** (6,919 movies). Each model folder uses its matching dataset.
+- [Collection and cleaning](data_processing/README.md) gets the source data, joins movies to directors, and prepares financial labels.
+- [Feature engineering](feature_engineering/README.md) builds the two model datasets, `model_data_rating.csv` (13,276 movies) and `model_data_success.csv` (6,919 movies).
+- [App](app/README.md) saves L1-regularized linear (Lasso) and L2-regularized logistic predictions, model comparisons, and project context. Also has information regarding the Streamlit app.
+- [Modeling](modeling/README.md) contains rating regressors and three-class financial classifiers.
+- [Visualizations](data_visualization/README.md) compares all model results and examines prediction errors.
+- [Data](data/README.md) holds source files and model inputs.
+- [Tests](tests/README.md) contains optional model and data verification checks.
+- [Documentation](docs/README.md) contains the codebook, project log, executive summary, and AI usage documentation.
 
-## Key Findings
 
-These are saved **later-test** results, not validation scores. Each task has its own cohort; compare models within a task.
+## Results
 
-| Task | Model served by the app | Later-test results |
-|---|---|---|
-| Viewer ratings; 3,871 movies | Linear regression with L1 regularization (Lasso); alpha 0.003, quadratic numeric features | MAE **0.496**, RMSE **0.633**, R² **0.283** |
-| Financial categories; 1,384 movies | Logistic regression with L2 regularization (Ridge); C = 1, hit-probability threshold 65% | Macro F1 **0.426**, hit precision **64.7%**, hit recall **20.4%**, hit F1 **0.310** |
+We tuned predictors and settings using three expanding, time-ordered validation folds on movies released before November 18, 2017. Movies released after that date are the test set, and all numbers below come from it. The two tasks use different sets of movies, so compare models within a task, not across tasks.
 
-Lasso reduces rating MAE by about **19%** versus the training-mean baseline (0.612). The financial model improves hit precision and macro F1 over the always-Hit baseline (34.3% and 0.170), but its hit F1 is below that baseline's 0.511. All financial models met the 70% mean validation precision goal; none reached 70% on the later test movies.
+**Ratings (3,871 test movies).** Our best model was Lasso (alpha = 0.003, with quadratic terms for the numeric features). Its MAE was **0.496**, about 19% lower than simply predicting the training average (0.612). RMSE was 0.633 and R² was 0.283. The app uses Lasso because it won in validation, and its Model Comparison page still shows the other linear models.
 
-Predictors and settings are selected using three expanding chronological validation folds before **2017-11-18**; later movies form the test set. Missing finances, incomplete retrospective histories, and repeated test inspection limit generalization.
+**Financial success (1,384 test movies).** We used L2-regularized logistic regression (C = 1) and only call a movie a hit when the predicted hit probability is at least 65%. Macro F1 was **0.426**, compared with 0.170 for always guessing "hit." The model is fairly reliable when it does predict a hit: its precision is 64.7%, against 34.3% for the baseline. But its recall is only 20.4%, so its hit F1 (0.310) is lower than the always-hit baseline's (0.511). Our goal was 70% hit precision. Every financial model reached that on average in validation, but none did on the test set.
+
+**Limitations.** Many movies are missing budget or revenue data, and some of the earlier-film histories are incomplete. We also looked at the test results more than once during the project. All of this means generalizability is limited.
+
 
 ## Environment and running the project
 
-Verified with **Python 3.14.8**. Use Python 3.14 and the pinned [project dependencies](requirements.txt) for the supplied model artifacts. From the repository root:
+Verified with **Python 3.14.8**. Use Python 3.14 and the pinned [project dependencies](requirements.txt) for the supplied model artifacts. From the repo root:
 
 ```bash
 python3.14 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate  # Windows: `.venv\Scripts\activate`
 python -m pip install -r requirements.txt
 python -m streamlit run app/app.py
 ```
 
-On Windows, activate with `.venv\Scripts\activate`. An existing compatible environment also works. The app reads saved datasets and fitted models; it needs no API credentials and never retrains on startup.
+An existing compatible environment also works. The app only reads saved datasets and fitted models, so it does not need API credentials.
 
-For notebooks, select this environment's Python interpreter in your notebook editor. For JupyterLab, optionally install and launch it with `python -m pip install jupyterlab` and `python -m jupyterlab`. Run notebooks from their own folders. Collection notebooks are optional rebuild steps and can overwrite outputs or request external data.
+For notebooks, select this environment's Python interpreter in your notebook editor. For JupyterLab, install and launch it with `python -m pip install jupyterlab` and `python -m jupyterlab`. Collection notebooks are only needed to rebuild the data. They call external APIs and can overwrite the saved files.
 
-Run the existing checks from the repository root:
+To run the checks from the repo root:
 
 ```bash
 python tests/verify_diagnostics.py
@@ -79,20 +77,16 @@ python tests/verify_project_consistency.py --artifacts
 python app/verify_models.py
 ```
 
-## Documentation and Deliverables
+## Documentation
 
-| Document | Status |
-|---|---|
-| [Codebook](docs/CODEBOOK.md) | Dataset variables, targets, and interpretation. |
-| [Project log](docs/PROJECT_LOG.md) | Weekly updates, presentation roles, and final submission tasks. |
-| [AI usage](docs/AI_USAGE.md) | Placeholder; actual usage and verification must be documented by the team. |
-| [Executive summary](docs/EXECUTIVE_SUMMARY.md) | Summary of the methods, verified findings, and limitations, ready for team review. |
-| Presentation | Pending. The final deck will be added to the docs folder. |
+- [Codebook](docs/CODEBOOK.md) details variables, targets, and interpretation. 
+- [Project log](docs/PROJECT_LOG.md) shows weekly updates, presentation roles, and final submission tasks. 
+- [Executive summary](docs/EXECUTIVE_SUMMARY.md) summarizes the methods, verified findings, and limitations.
+- [AI usage](docs/AI_USAGE.md) explains how the team used AI throughout the project.  
+- Presentation is pending. The final deck will be added to the docs folder. 
 
 ## Sources
 
 [TMDB](https://developer.themoviedb.org/) supplies movie details, ratings, and finances. [IMDb](https://datasets.imdbws.com/) supplies film and person identities for earlier-film histories. The source snapshots are documented as collected on October 28, 2026; later downloads can differ.
 
-Collection credentials belong in the ignored root `.env` file; setup details are in the [data processing guide](data_processing/README.md).
-
-Rating linear methods (OLS, Ridge, Lasso and Elastic Net) are compared in one [linear-model notebook](modeling/rating_models/linear_model.ipynb). The app serves its validation-selected winner, currently Lasso, and retains every variant in Model Comparison.
+Collection credentials belong in the gitignored root `.env` file; setup details are in the [data processing guide](data_processing/README.md).

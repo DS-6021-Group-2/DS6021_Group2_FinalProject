@@ -1,4 +1,7 @@
-"""Read-only workflow safeguards using temporary synthetic data, not project CSVs."""
+"""Test the safeguards in model_workflow on a small made-up dataset.
+
+The synthetic data is written to a temporary folder; the project's CSV files are not used.
+"""
 
 from pathlib import Path
 import sys
@@ -59,13 +62,13 @@ def verify():
         assert before['selected_parameters']==after['selected_parameters']
         np.testing.assert_allclose(before['winner'].MAE,after['winner'].MAE,atol=0,rtol=0)
         np.testing.assert_allclose(before['model'].predict(data['X_train']),after['model'].predict(data['X_train']),atol=0,rtol=0)
-        # Invalid source schemas/IDs/targets stop before fitting.
+        # load_data should reject bad input before any model is fit: an extra target column, duplicate IDs, or a rating outside 0-10.
         for invalid in [frame.assign(revenue=100),frame.assign(tmdb_id=0),frame.assign(vote_average=11)]:
             invalid.to_csv(path,index=False)
             try:load_data(path,'rating','2000-03-01',2)
             except AssertionError:pass
-            else:raise AssertionError('Invalid input was accepted.')
-    print('PASS: equal dates stay together; target/ID exclusions and data checks hold; changing only test outcomes cannot alter selection or fitted predictions.')
+            else:raise AssertionError('load_data accepted invalid input.')
+    print('PASS: movies with the same release date stay in the same fold; targets and IDs are kept out of the features; bad input is rejected; and changing only the test outcomes does not change the chosen model or its predictions.')
 
 
 if __name__=='__main__':verify()

@@ -1,4 +1,7 @@
-"""Meaningful guard/row-isolation tests; no project datasets are changed."""
+"""Test the selection rules and fold handling in overlap_review.
+
+Uses small made-up data; no project data is changed.
+"""
 
 from pathlib import Path
 import sys
@@ -16,7 +19,7 @@ def verify():
         {'Trim':'too aggressive','Predictors':2,'MAE':.510,'RMSE':.66},
     ])
     chosen,_=choose_candidate(rating,False,.7,.002,.005,.01)
-    assert chosen.Trim=='small'  # A tiny declared tradeoff is allowed, .01 is not.
+    assert chosen.Trim=='small' 
     rating.loc[1,'MAE']=.51
     assert choose_candidate(rating,False,.7,.002,.005,.01)[0].Trim=='Before overlap trim'
     success=pd.DataFrame([
@@ -29,7 +32,7 @@ def verify():
     assert chosen.Trim=='safe trim'
     success.loc[:,'Hit_precision']=.60
     assert choose_candidate(success,True,.7,.002,.005,.01)[0].Trim=='Before overlap trim'
-    # Recording estimator proves every fit gets only the designated earlier rows.
+    # A dummy estimator records which rows each fit sees in order to check that it only gets that fold's training rows.
     class RecordingEstimator:
         fit_rows=[]
         def set_params(self,**params):return self
@@ -42,17 +45,16 @@ def verify():
     scores={'Feature set':'reference','MAE':10.,'RMSE':10.,'R2':0.,'Score_std':0.}
     result=review_overlap(lambda columns:RecordingEstimator(),x,y,splits,list(x),{},scores,{'initial':{}},presets=['Drop genre count'])
     assert RecordingEstimator.fit_rows==[tuple(x.index[:4]),tuple(x.index[:8])]
-    assert result['columns']==['runtime'] and 'n_genres' in x  # No data mutation.
-    # Squared binary flags and constant encodings have exact aliases with an intercept.
+    assert result['columns']==['runtime'] and 'n_genres' in x  # Input data is not modified.
+    # A squared binary flag duplicates the flag, and a constant column duplicates the intercept, so both should be dropped.
     flag=np.tile([0.,1.],30);z=np.column_stack([np.arange(60),flag,flag**2,np.ones(60)])
     reducer=RemoveExactRedundancy().fit(z)
     reduced=reducer.transform(z)
     assert reduced.shape==(60,2)
     from model_diagnostics import collinearity
     assert collinearity(reduced,reducer.get_feature_names_out())['summary'].iloc[0]['Infinite VIF']==0
-    # Validation input never refits or changes the learned column selection.
     before=reducer.keep_indices_.copy();reducer.transform(z[:2]);np.testing.assert_array_equal(before,reducer.keep_indices_)
-    print('PASS: MAE tolerance, hit precision/macro F1 guards, reference fallback, fold isolation, and unchanged inputs.')
+    print('PASS: the MAE tolerance, the hit precision and macro F1 limits and the fallback to the untrimmed model work; each fit sees only its own training rows; duplicate columns are dropped; and the inputs are not modified.')
 
 
 if __name__=='__main__':verify()

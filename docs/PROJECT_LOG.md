@@ -167,11 +167,3 @@ The planned session is **12 minutes**, including a 30-second buffer and three mi
 ### Progress and scheduled work
 
 - Presentation practice is scheduled for **December 4**.
-
-### Challenges
-
-- Not documented in the supplied update.
-
-### Goals for next week
-
-- Not documented in the supplied update. The December 4 submission plan and task assignments above remain the recorded next steps.

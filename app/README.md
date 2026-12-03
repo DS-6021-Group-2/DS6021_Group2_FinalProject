@@ -9,6 +9,8 @@ python -m streamlit run app/app.py
 
 ## How it works
 
+The app has three tabs, in the order we present them: About the Project, Model Comparisons, and Movie Predictions.
+
 Select a later-test movie and click **Predict**. The app loads saved fitted pipelines, uses only their predictor columns, and shows all three financial probabilities and applies the hit threshold saved in the manifest. Toggle actual results to compare. Movies outside the financial cohort receive a rating prediction but financial prediction/outcome is unavailable. They are not labeled as busts. Training movies are excluded from the demo.
 
 **Beat the model.** After choosing a movie, users can enter their own viewer rating (0 to 10) and, for finance-eligible movies, their own Bust, Moderate success or Hit outcome before clicking **Predict**. Both guesses are optional, and the app works the same when either or both are left blank. Clicking **Predict** locks the guesses and shows them under the release date as "Your prediction", so later edits do not change them until **Predict** is clicked again. When **Show actual results** is on, the app reports who was closer to the actual TMDB rating, using the ratings to two decimals as they appear on screen, and whether the user, the model, both or neither picked the actual financial outcome.
@@ -23,7 +25,7 @@ The linear notebook compares OLS, Ridge, Lasso and Elastic Net on the same train
 
 ## Models and comparisons
 
-`artifacts/` contains two compact fitted pipelines, a provenance manifest, and metrics for all 10 model notebooks, including the four variants within the linear family. The loader checks artifact hashes, dataset/code/shared-helper hashes, and scikit-learn version before loading models. Do not load uploaded/untrusted joblib files.
+`artifacts/` contains two compact fitted pipelines, a provenance manifest, and metrics for all 10 model notebooks, including the four variants within the linear family. The loader checks artifact hashes, dataset/code/shared-helper hashes, and scikit-learn version before loading models. Do not load uploaded or untrusted joblib files.
 
 For financial models, the comparison table also shows each model's mean validation hit precision next to its threshold. Every model met the 70% selection goal on validation (0.700 to 0.719), while test hit precision ranges from 0.559 to 0.647. A caption under the financial baseline explains that it predicts Hit for every movie because Hit was the most common training class (2,029 of 5,535 movies), which is why its Hit recall (1.000) and Hit F1 (0.511) are higher than those of every tuned model.
 
@@ -45,20 +47,18 @@ After adding a comparison model, use `app/export_models.py --comparisons-only` w
 
 ## Deploy to Streamlit Community Cloud
 
-Use the connected account and these settings after the changes are on GitHub:
+Push your changes to GitHub, then use these settings:
 
 - Repository: `DS-6021-Group-2/DS6021_Group2_FinalProject`
 - Branch: **main**.
 - Main file: **app/app.py**
-- Python: **3.14**, matching the exported models. Confirm the platform offers it.
+- Python: **3.14**, matching the exported models.
 - Dependencies: `app/requirements.txt` (matching pinned model-library versions).
 - No secrets or `.env` values are required by the app.
 
 App URL: [ds6021group2finalproject.streamlit.app](https://ds6021group2finalproject.streamlit.app/).
 
-The folder reorganization keeps `app/app.py`, `app/requirements.txt`, and the deployment branch unchanged. No Community Cloud entry-point or dependency-path change is needed. After the approved changes are pushed, reboot the app to clear cached helper modules from the previous directory layout.
-
-Do not retrain models on startup. If Python 3.14 or the pinned dependencies are unavailable on the platform, stop and choose a compatible hosting environment rather than silently loading models under different library versions. After changing import paths, [reboot the Cloud app](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/reboot-your-app) to clear modules retained by the previous process.
+If Community Cloud stops offering Python 3.14 or the pinned package versions, host the app somewhere that does. The models should not be loaded with different library versions. After changing import paths, [reboot the Cloud app](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/reboot-your-app) to clear cached modules retained by the previous process.
 
 ## Files and verification
 
@@ -69,7 +69,7 @@ Do not retrain models on startup. If Python 3.14 or the pinned dependencies are 
 - `verify_models.py`: read-only inventory, score, pipeline, and Streamlit UI checks.
 - `artifacts/`: portable models and verified comparison scores.
 
-AI-assisted implementation. Tests compared all **3,871 lasso predictions** and **1,384 three-class logistic probability vectors/labels** with the notebooks after serialization/reload. Streamlit AppTest verified live Predict, selection reset, actual outcomes, missing financial data, training exclusion, and portable comparison loading without local reports. Dataset SHA-256 hashes stayed unchanged. Browser-based visual verification could not complete because browser access was unavailable.
+Tests checked that all 3,871 lasso rating predictions and 1,384 three-class logistic financial predictions match with the notebooks after serialization/reload. Streamlit AppTest verified live Predict, selection reset, actual outcomes, missing financial data, training exclusion, and portable comparison loading without local reports. Dataset SHA-256 hashes stayed unchanged.
 
 ## Verify consistency
 

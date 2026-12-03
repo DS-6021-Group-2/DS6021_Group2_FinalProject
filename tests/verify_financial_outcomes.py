@@ -1,4 +1,7 @@
-"""Read-only boundary, decision-rule, metric and dataset consistency checks."""
+"""Checks financial labels, hit-threshold rule and metrics, and that the datasets are consistent.
+
+Only reads the project data. No edits are made.
+"""
 
 from pathlib import Path
 import sys
@@ -11,7 +14,7 @@ from financial_outcomes import financial_labels, predict_classes, financial_metr
 
 
 def verify():
-    # Both boundaries and immediately adjacent values; unknown != Bust.
+    # Test values at and just around both cutoffs (1x and 2.5x budget). Missing or invalid finances should give a missing label.
     labels = financial_labels([100]*6 + [0, 100, -1, np.nan],
                              [99, 100, 100.001, 249.999, 250, 251, 50, 0, 50, 100])
     assert labels.iloc[:6].tolist() == [0, 0, 1, 1, 2, 2]
@@ -25,7 +28,7 @@ def verify():
     np.testing.assert_allclose(scores['Hit precision'], precision_score(actual==2, predicted==2))
     np.testing.assert_allclose(scores['Macro F1'], f1_score(actual, predicted, average='macro'))
     np.testing.assert_allclose(scores['ROC AUC'], roc_auc_score(actual==2, p[:, 2]))
-    # Class codes are NOT averaged; perfect one-hot probabilities have Brier zero.
+    # Perfect predictions should give a macro F1 of 1 and a Brier score of 0. The metrics treat 0/1/2 as categories.
     perfect = financial_metrics([0, 1, 2], [0, 1, 2], np.eye(3))
     assert perfect['Macro F1'] == 1 and perfect['Multiclass Brier'] == 0
     root = Path(__file__).resolve().parents[1]
@@ -40,7 +43,7 @@ def verify():
     pd.testing.assert_frame_equal(success.drop(columns='success').sort_index(),
         rating.reindex(success.index).sort_index(), check_dtype=False)
     assert success.dir_prior_success_rate_smoothed.between(0,1).all()
-    print('PASS: exact boundaries, unknown finances, three-class decisions, metrics, shared predictors, and hit-history range.')
+    print('PASS: label cutoffs, missing finances, class predictions and metrics are correct; the success and rating datasets share the same predictors; director hit rates are between 0 and 1.')
 
 
 if __name__=='__main__':verify()

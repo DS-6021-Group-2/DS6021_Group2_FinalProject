@@ -2,20 +2,18 @@
 
 ## Which file should I use?
 
-| Task | Model input | Movies | Columns | Target |
+| Goal | Model input | Movies | Columns | Target |
 |---|---|---:|---:|---|
 | Predict viewer ratings | [model_data_rating.csv](model_data_rating.csv) | **13,276** | 45 | `vote_average` |
-| Predict bust / moderate / hit | [model_data_success.csv](model_data_success.csv) | **6,919** | 46 | `success` |
+| Predict financial success | [model_data_success.csv](model_data_success.csv) | **6,919** | 46 | `success` |
 
-Both contain **40 predictors** and four identifier/date columns. The success table also retains `vote_average`, but neither current-movie outcome belongs in its predictor inputs. The old shared model filename has been replaced by these two files.
 
 ## Why are the sizes different?
 
 **Rating data:** a movie can have a valid viewer rating even without reported finances. This table keeps eligible rated movies from the combined data without budget/revenue filters. It has **6,357 more movies** than the success table.
 
-**Success data:** the label needs reliable budget and revenue values. The cohort keeps budgets of at least **$250,000** and revenues of at least **$1,000**. `success` is **0 = Bust** (revenue/budget ≤1), **1 = Moderate success** (1<ratio<2.5), or **2 = Hit** (ratio ≥2.5). Exactly 1 is Bust; exactly 2.5 is Hit. Missing financial values are not labeled as busts.
+**Success data** only includes movies with a budget of at least $250,000 and revenue of at least $1,000, since the label depends on both. `success` is 0 = Bust (revenue/budget ≤ 1), 1 = Moderate success (between 1 and 2.5), or 2 = Hit (≥ 2.5). Movies in both files have the same predictors and ratings in each. A few runtimes are missing (8 in the rating file, 3 in the success file). Each model fills them in using only its training data. There are 2,475 busts, 1,940 moderate successes, and 2,504 hits. Movies with missing finances are left out rather than counted as busts.
 
-The success cohort and predictors are preserved; its target now has three categories. There are **2,475 Bust**, **1,940 Moderate success**, and **2,504 Hit** movies. Shared movies have identical predictors and ratings in both files. Missing runtimes (8 for ratings, 3 for success) are left for training-only imputation.
 
 ## Other files
 
@@ -32,19 +30,20 @@ A co-directed film has multiple rows in the director/combined tables. Model tabl
 
 ## How model files are made
 
-Run [feature_engineering.ipynb](../feature_engineering/feature_engineering.ipynb): **Step 13** verifies/writes the success CSV; **Step 14** builds the rating CSV. Existing identical exports are reused; differing exports stop for review. Source and cleaned files are inputs.
+[feature_engineering.ipynb](../feature_engineering/feature_engineering.ipynb) writes both files: Step 13 writes the success file and Step 14 writes the rating file. If a file already exists and matches, the notebook leaves it alone. If it differs, the notebook stops for user review.
 
-## Coverage and file handling
+## Coverage and missing data
 
-Earlier histories exclude current/same-year/later films, but they are incomplete snapshots. The actor supplement was matched for the original success cohort only. Extra early-window rating movies without a verified supplement keep observed TMDB counts and are flagged; **528 rating rows** have an unavailable early supplement.
+The earlier-film histories only count films from earlier years, and they come from a snapshot, so some are incomplete. The extra lead-actor data was only matched for movies in the success file. The 528 rating-file movies without that data keep the TMDB counts we had and are flagged.
 
-The sample favors movies with enough TMDB votes; it is not every movie. Large IMDb `.tsv.gz` downloads are local rebuild inputs and are ignored by Git. Existing CSVs do not need another download.
+The data only includes movies with enough TMDB votes.
 
-Reading data does not change a CSV. Export code and incoming Git changes can change files; `.gitignore` does not protect tracked datasets from overwrites.
+`log_budget` uses reported budgets above zero. The rating file has 5,439 movies with no known budget. These are left blank, and each model imputes them using the median budget from its training data. The success file has no missing budgets.
 
-`log_budget` uses positive reported budgets. The rating table keeps all movies, including **5,439 unknown budgets** stored as missing values; each training pipeline learns its own median for imputation. The success table has no missing budgets. Raw source CSVs are unchanged. Only `success` was relabeled in the cleaned and success-model tables; rating data and all predictor values were preserved.
+## Rebuilding and overwriting files
 
+The large IMDb `.tsv.gz` downloads are only needed to rebuild the data, so they aren't in Git. You don't need them to use the existing CSVs. `.gitignore` doesn't protect CSVs that are already tracked, so rerunning the export code or pulling new changes can overwrite them.
 
-## Historical snapshot
+## Old success file
 
-`model_data_success_2026-11-04.csv` is preserved from main unchanged for historical reproducibility. It uses the former binary encoding (0 below the hit benchmark, 1 hit) and is **not an active training/app input**. All current notebooks use `model_data_success.csv`: 0 Bust / 1 Moderate success / 2 Hit. Never combine old binary scores with current three-class results.
+`model_data_success_2026-11-04.csv` is the success file from before the switch to three categories. It labels movies as 0 (not a hit) or 1 (hit). It exists for reference, but no notebook or the app uses it, and its results should not be compared with the current three-class results.

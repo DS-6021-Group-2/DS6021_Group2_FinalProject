@@ -1,7 +1,8 @@
-"""Bounded, training-validation-only overlap reduction (AI-assisted).
+"""Removes a few overlapping features, keeping a change only if validation supports it (AI-assisted).
 
-Fixed domain-based exclusions: no correlations, VIF, targets, or test rows are
-used to learn a deletion list. Every candidate is refitted within the same folds.
+The features to drop come from fixed, hand-picked presets (TRIM_PRESETS), not
+from correlations, VIF, the target, or the test set. Each trimmed version is
+refit and scored on the same chronological training folds.
 """
 import numpy as np
 import pandas as pd
@@ -13,10 +14,13 @@ from financial_outcomes import class_probabilities, predict_classes, financial_m
 
 
 class RemoveExactRedundancy(TransformerMixin, BaseEstimator):
-    """Keep independent nonconstant training directions, including an intercept.
+    """Keeps columns that are not constant or exact linear combinations of other columns,
+    including an intercept.
 
-    QR is learned inside each fold. Scaling is only for rank detection; retained
-    inputs keep their original values. This is not an iterative high-VIF filter.
+    Uses pivoted QR on the training data to find a linearly independent set of columns. 
+    Because it is a pipeline step, it is fit on each training fold separately. Columns 
+    are standardized only to find the rank, and the kept columns pass through unchanged.
+    Only removes exact duplicates.
     """
     def fit(self, x, y=None):
         values = np.asarray(x, dtype=float)
@@ -46,7 +50,11 @@ class RemoveExactRedundancy(TransformerMixin, BaseEstimator):
 
 
 def prepare_trimmed_model(model):
-    """Remove exact aliases caused by squaring imputer flags in polynomial trials."""
+    """Add a RemoveExactRedundancy step to polynomial pipelines that use missing-value flags.
+
+    Squaring a 0/1 flag gives the same column back, so these pipelines end up with
+    duplicate columns. Other models are returned unchanged.
+    """
     if not hasattr(model, 'named_steps') or 'preprocessor' not in model.named_steps:
         return model
     preprocessor = model.named_steps['preprocessor']
@@ -70,13 +78,17 @@ TRIM_PRESETS = {
 
 def choose_candidate(table, classification, precision_floor, mae_tolerance,
                      hit_f1_tolerance, macro_f1_tolerance):
-    """Prefer fewer inputs within explicit validation tolerances; retain reference."""
+    """Pick the version with the fewest features whose validation scores are close enough to the best.
+
+    'Close enough' is determined by tolerance arguments. If no version qualifies,
+    the untrimmed reference is kept.
+    """
     baseline = table.loc[table.Trim.eq('Before overlap trim')].iloc[0]
     if classification:
         eligible = table.loc[table.Hit_precision.ge(precision_floor - 1e-12)
                              & table.Macro_F1.ge(baseline.Macro_F1 - macro_f1_tolerance - 1e-12)]
         if eligible.empty:
-            return baseline.copy(), 'Original reference retained: precision/macro F1 guard infeasible.'
+            return baseline.copy(), 'Kept the untrimmed model: no version met both the precision floor and the macro F1 limit.'
         best = eligible.Hit_F1.max()
         eligible = eligible.loc[eligible.Hit_F1.ge(best-hit_f1_tolerance-1e-12)]
         chosen = eligible.sort_values(['Predictors', 'Hit_F1', 'Macro_F1', 'Hit_precision', 'Threshold distance'],
@@ -85,8 +97,8 @@ def choose_candidate(table, classification, precision_floor, mae_tolerance,
         best = table.MAE.min()
         eligible = table.loc[table.MAE.le(best+mae_tolerance+1e-12)]
         chosen = eligible.sort_values(['Predictors', 'MAE', 'RMSE'], kind='stable').iloc[0]
-    status = ('Retained reference: trims did not justify a change.' if chosen.Trim == 'Before overlap trim'
-              else 'Trim selected using chronological training validation only.')
+    status = ('Kept the untrimmed model: no trim scored well enough to justify removing features.' if chosen.Trim == 'Before overlap trim'
+              else 'Trimmed model chosen using chronological validation on the training data.')
     return chosen.copy(), status
 
 
@@ -95,7 +107,11 @@ def review_overlap(factory, x_train, y_train, splits, columns, parameters,
                    thresholds=None, reference_threshold=None, precision_floor=0.70,
                    presets=None, mae_tolerance=0.002, hit_f1_tolerance=0.005,
                    macro_f1_tolerance=0.01):
-    """Only training data enter this API. Returns selection metadata, not a model."""
+    """Score each trim preset on the training folds and choose one.
+
+    Only training data is included. Returns the chosen columns, settings,
+    threshold and comparison tables. Does not return a fitted model.
+    """
     assert len(splits)>=2 and len(x_train)==len(y_train)
     assert mae_tolerance>=0 and hit_f1_tolerance>=0 and macro_f1_tolerance>=0
     presets = list(TRIM_PRESETS) if presets is None else presets

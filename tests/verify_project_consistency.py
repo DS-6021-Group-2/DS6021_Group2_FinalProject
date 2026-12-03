@@ -1,4 +1,7 @@
-"""Check active model/data/app contracts; dated snapshots are historical only."""
+"""Check that the models, datasets and app all use the same settings and labels.
+
+Only the current models are checked. Older dated snapshots are kept for reference and are not checked.
+"""
 
 from pathlib import Path
 import sys
@@ -31,7 +34,7 @@ def verify(artifacts=False):
                 for variant, estimator in expected.items():
                     model = spec['model_factory'](variant)(spec['data']['FEATURE_COLUMNS'])
                     assert type(model.named_steps['regression']).__name__ == estimator
-                # Contradictory test scores must not affect family selection.
+                # The linear model type should be chosen by validation MAE alone. Changing the test scores must not change the choice.
                 candidates = {'OLS': {'winner': {'MAE': .6}, 'test_MAE': .1},
                               'Lasso': {'winner': {'MAE': .5}, 'test_MAE': .9}}
                 assert spec['select_linear_variant'](candidates) == 'Lasso'
@@ -80,7 +83,7 @@ def verify(artifacts=False):
         manifest=json.loads((ROOT/'app/artifacts/manifest.json').read_text())
         assert manifest['models']['success']['class_labels']=={str(k):v for k,v in CLASS_LABELS.items()}
         assert manifest['models']['success']['dataset']=='data/model_data_success.csv'
-    print(f'PASS: {len(paths)} active models share dates/folds, task objectives and canonical inputs; 0 Bust / 1 Moderate / 2 Hit agree across cleaned/model/app data; full history ablation removes exactly nine features.')
+    print(f'PASS: all {len(paths)} models use the same cutoff date, folds, selection metrics and input data; the class codes (0 = Bust, 1 = Moderate, 2 = Hit) match across the cleaned data, model data and app; and removing director history drops exactly nine features.')
 
 
 if __name__=='__main__':

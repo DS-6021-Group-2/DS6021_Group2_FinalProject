@@ -1,7 +1,9 @@
-"""Read-only diagnostics shared by all model notebooks (AI-assisted).
+"""Diagnostic checks shared by the model notebooks (AI-assisted).
 
-Never fits an estimator or selects features/thresholds. VIF/rank are computed
-on training predictors only; later-data checks are descriptive evaluations.
+Funcitons inspect a model that has already been fit and selected. They
+do not fit anything or choose features or thresholds. VIF and rank use the
+training predictors only. Test-set results are for reporting, not 
+decision-making.
 """
 from pathlib import Path
 import sys
@@ -18,11 +20,12 @@ from sklearn.metrics import (
 
 
 def collinearity(matrix, names):
-    """Centered, standardized SVD VIF with an implicit intercept.
+    """Compute VIF for each column, plus a summary and a list of highly correlated pairs.
 
-    Exact dependencies yield infinite VIF for participating columns, not the
-    misleading finite values from blindly inverting a singular correlation matrix.
-    Constants have undefined VIF and are reported separately.
+    Columns are centered and standardized, and VIF comes from an SVD. Columns in an exact linear dependence have an
+    infinite VIF; inverting the singular correlation matrix directly would give
+    misleading finite values instead. Constant columns have no VIF and are
+    listed separately.
     """
     x = np.asarray(matrix, dtype=float)
     assert x.ndim == 2 and len(names) == x.shape[1] and np.isfinite(x).all()
@@ -38,8 +41,8 @@ def collinearity(matrix, names):
         rank = int((singular > tol).sum())
         v = vt.T
         finite_vif = (len(x) - 1) * ((v[:, :rank] / singular[:rank]) ** 2).sum(axis=1)
-        # p < n for this project's fitted matrices; complete SVD covers nullspace.
-        assert x.shape[1] < len(x), 'Use a dedicated high-dimensional VIF method when p >= n.'
+        # With fewer columns than rows, the SVD above covers the whole null space.
+        assert x.shape[1] < len(x), 'This VIF calculation needs fewer columns than rows.'
         dependent = np.linalg.norm(v[:, rank:], axis=1) > 1e-7
         finite_vif[dependent] = np.inf
         vif[active] = np.maximum(1, finite_vif)
@@ -85,14 +88,14 @@ def _safe_correlation(a, b):
 
 
 def diagnose(ns):
-    """Audit the already-selected pipeline in a model notebook namespace."""
+    """Run checks on the selected model, using the results dictionary from a model notebook."""
     model, movies = ns['model'], ns['movies']
     xtr, xte, ytr, yte = [ns[k] for k in ['X_train', 'X_test', 'y_train', 'y_test']]
     features = ns['selected_feature_columns']
     classification = ns['TARGET_COLUMNS'][0] == 'success'
     forbidden = {'success', 'vote_average', 'budget', 'revenue', 'revenue_to_budget',
                  'tmdb_id', 'imdb_id', 'title_tmdb', 'release_date', 'vote_count', 'popularity'}
-    assert not set(features) & forbidden, 'Outcome/identifier leakage in predictors.'
+    assert not set(features) & forbidden, 'A target or ID column is being used as a predictor.'
     assert len(ytr) and len(yte) and movies.tmdb_id.is_unique
     assert xtr.index.equals(ytr.index) and xte.index.equals(yte.index)
     assert set(ytr.index).isdisjoint(yte.index)
@@ -113,7 +116,7 @@ def diagnose(ns):
     raw = pd.DataFrame({'Missing training': xtr[features].isna().sum(),
                         'Missing test': xte[features].isna().sum(),
                         'Training unique': xtr[features].nunique()})
-    assert not raw['Missing training'].eq(len(xtr)).any(), 'An input is entirely missing in training.'
+    assert not raw['Missing training'].eq(len(xtr)).any(), 'A predictor has no values in the training data.'
     preprocessor = model.named_steps['preprocessor']
     numeric = next(cols for name, _, cols in preprocessor.transformers_ if name == 'numeric')
     imputer = preprocessor.named_transformers_['numeric'].named_steps['imputer']
@@ -138,8 +141,8 @@ def diagnose(ns):
     assert np.isfinite(train_matrix).all() and np.isfinite(test_matrix).all()
     result = {'checks': pd.DataFrame([
         {'Check': 'Movie IDs, target exclusions, chronology, row alignment, fold ordering', 'Result': 'PASS'},
-        {'Check': 'Training-only imputer/scaler/PCA state where applicable', 'Result': 'PASS'},
-        {'Check': 'Finite transformed predictors', 'Result': 'PASS'},
+        {'Check': 'Imputer, scaler and PCA fit on training data only', 'Result': 'PASS'},
+        {'Check': 'No infinite or missing values after preprocessing', 'Result': 'PASS'},
     ]), 'folds': pd.DataFrame(fold_rows), 'missingness': raw,
         'collinearity': collinearity(train_matrix, names)}
     if 'pca' in model.named_steps:
@@ -252,13 +255,13 @@ def diagnose(ns):
 
 
 def interpret_diagnostics(ns, d):
-    """Plain-English findings and candidate experiments, never automatic changes."""
+    """Summarize the diagnostics and suggest next steps."""
     rows = []
     def add(status, check, finding, meaning, action):
         rows.append({'Status': status, 'Check': check, 'Your result': finding,
                      'What it means': meaning, 'What to do next': action})
     add('PASS', 'Data safeguards', 'Chronology, IDs, exclusions and preprocessing checks passed',
-        'No violation of these programmed checks was found; historical availability is still unverified.',
+        'All the built-in checks passed. Whether every feature was really known before release has not been verified.',
         'Keep the same split and training-only preprocessing.')
     c = d['collinearity']['summary'].iloc[0]
     vif = d['collinearity']['vif'].VIF
@@ -267,24 +270,24 @@ def interpret_diagnostics(ns, d):
     tree = hasattr(estimator, 'feature_importances_')
     add('REVIEW' if count else 'OK', 'Overlapping inputs (VIF)',
         f'{count}/{int(c["Inputs"])} inputs have VIF >=10; {int(c["Infinite VIF"])} infinite',
-        'Inputs repeat information. Coefficients may be unstable; this is not a prediction-quality score.' if not tree else
-        'Trees allow correlated inputs, but importance can be shared between them.',
-        ('Compare dropping n_genres while retaining genre flags using training validation.' if 'n_genres' in ns['selected_feature_columns'] else 'Genre count already removed. Remaining overlap is retained only after validation; interpret coefficients cautiously.'))
+        'Some inputs carry the same information, so their coefficients can be unstable. This does not measure prediction quality.' if not tree else
+        'Tree models cope with correlated inputs, but importance may be split between them.',
+        ('Compare dropping n_genres while retaining genre flags using training validation.' if 'n_genres' in ns['selected_feature_columns'] else 'Genre count is already removed. The remaining overlap was kept because validation supported it; read coefficients with care.'))
     add('REVIEW' if c['Centered rank'] < c['Nonconstant inputs'] else 'OK', 'Exact redundancy',
         f'Rank {int(c["Centered rank"])}/{int(c["Nonconstant inputs"])} nonconstant inputs',
-        'Full rank means no exact dependency detected; high VIF can still occur.',
-        'Review any exact dependencies; for PCA, inspect the retained components rather than the full dummy encoding.')
+        'Full rank means no input is an exact combination of others. VIF can still be high.',
+        'Check any exact dependencies. For PCA models, look at the kept components rather than the full one-hot encoding.')
     if 'before_pca' in d:
         add('NOTE', 'PCA representation', f'{len(d["before_pca"]["vif"])} encoded inputs become {int(c["Inputs"])} components',
-            'PCA can remove redundant directions. Low VIF does not establish better predictions.',
+            'PCA removes redundant directions. A low VIF does not mean the predictions are better.',
             'Compare component counts and neighbor settings using chronological validation.')
     missing = d['missingness']['Missing training']
     ntr = len(ns['y_train'])
     worst = missing.idxmax()
     add('REVIEW' if missing.max() else 'OK', 'Missing training information',
         f'{worst}: {int(missing.max())}/{ntr} missing ({missing.max()/ntr:.1%})' if missing.max() else 'No missing raw training inputs',
-        'Imputation makes training possible; it cannot recover the unknown values.',
-        'Test an explicit missing-budget flag or a model without budget inside training folds; preserve source data.')
+        'Imputation fills the gaps so the model can train, but it cannot recover the real values.',
+        'Try a missing-budget flag, or a model without budget, on the training folds. Leave the source data unchanged.')
     p = d['performance'].set_index('Split')
     if 'MAE' in p:
         train, test = p.loc['Training'], p.loc['Test']
@@ -292,63 +295,66 @@ def interpret_diagnostics(ns, d):
         add('BETTER' if test.MAE < baseline else 'REVIEW', 'Later-test rating error',
             f'MAE {test.MAE:.3f}; mean baseline {baseline:.3f}; training MAE {train.MAE:.3f}',
             f'Average absolute error is {test.MAE:.3f} rating points; improvement over baseline is {baseline-test.MAE:.3f}.',
-            'Use training-validation MAE to compare candidates. This test comparison is descriptive, not a tuning target.')
+            'Compare models using validation MAE. This test-set number is for reporting only, not tuning.')
         add('NOTE', 'Rating bias', f'Mean test residual {test["Mean residual (bias)"]:+.3f}; {int(test["Predictions outside 0–10"])} predictions outside 0–10',
             'Residual = actual minus predicted: positive means underprediction; negative means overprediction.',
-            'Inspect training residual patterns; test interactions/penalties inside chronological validation.')
+            'Look at the training residual patterns. Try interactions or regularization using chronological validation.')
     else:
         test = p.loc['Test']
         add('NOTE', 'Three-class performance',
             f'Test accuracy {test.Accuracy:.1%}; majority baseline {test["Majority baseline accuracy"]:.1%}; macro F1 {test["Macro F1"]:.3f}',
             'Macro F1 gives Bust, Moderate and Hit equal weight. Accuracy alone can hide a weak class.',
-            'Read each class recall below. Compare class weights/features within training folds and report the precision tradeoff.')
+            'Check the recall for each class below. Try class weights or feature changes on the training folds, and report the effect on precision.')
         hit = d['class_metrics'].query("Split == 'Test' and Class == 'Hit'").iloc[0]
         moderate = d['class_metrics'].query("Split == 'Test' and Class == 'Moderate success'").iloc[0]
         add('NOTE', 'Hit and moderate coverage',
             f'Hit precision {hit.Precision:.1%}, recall {hit.Recall:.1%}; moderate recall {moderate.Recall:.1%}',
             'Precision: correct predicted hits. Recall: fraction of the actual class found. A high hit threshold can miss hits.',
-            'Select thresholds only on chronological validation; keep all-class macro F1 and moderate recall visible.')
+            'Choose thresholds on validation data only, and keep an eye on macro F1 and moderate recall.')
     if type(estimator).__name__.startswith('KNeighbors'):
         add('NOTE', 'KNN training score', 'A training movie can be its own nearest neighbor',
-            'Distance weighting can produce near-perfect in-sample results without useful generalization.',
-            'Judge chronological validation and later-test scores, not the training score.')
+            'With distance weighting, training scores can look near-perfect even when the model does not generalize.',
+            'Judge the model by its validation and test scores, not the training score.')
     e = d['estimator'].iloc[0]
     reached = e.get('Reached iteration limit', False)
     add('REVIEW' if reached is True or reached == True else 'OK', 'Numerical fitting',
-        f'{type(estimator).__name__}: ' + (f'{e["Iterations"]} iterations; limit {e["Iteration limit"]}' if 'Iterations' in e else 'no iterative convergence counter exposed'),
-        'An iteration limit warning can mean the coefficients have not settled; absence alone does not prove optimality.',
-        'If flagged, review scaling, tolerance and max_iter using training data.')
-    add('LIMITATION', 'Later movies differ', 'Test drift / reliability tables are descriptive',
-        'Later release years are expected. Missing budgets and retrospective histories limit generalization.',
-        'Document these limitations; do not use the already-inspected test period to choose new settings.')
+        f'{type(estimator).__name__}: ' + (f'{e["Iterations"]} iterations; limit {e["Iteration limit"]}' if 'Iterations' in e else 'no iteration count available'),
+        'Hitting the iteration limit can mean the coefficients have not settled. Not hitting it does not guarantee the best fit.',
+        'If flagged, check feature scaling, tol and max_iter on the training data.')
+    add('LIMITATION', 'Later movies differ', 'See the drift and reliability tables',
+        'Test movies come from later years. Missing budgets and director histories compiled after the fact may limit how well the model generalizes.',
+        'Note these limits in the write-up. The test period has already been looked at, so do not use it to choose new settings.')
     return pd.DataFrame(rows)
 
 
 def show_diagnostics(ns):
-    """Start with explanations; opt in to the full technical tables at the top."""
+    """Show the plain-language summary first, then the main tables.
+
+    Set SHOW_DIAGNOSTIC_DETAILS = True in the notebook controls to show every technical table.
+    """
     from IPython.display import display
     d = diagnose(ns)
     d['interpretation'] = interpret_diagnostics(ns, d)
-    print('READ THIS FIRST: Status -> your result -> meaning -> next experiment. REVIEW is not an automatic failure.')
+    print('Summary. Each row gives the status, your result, what it means and what to try next. REVIEW means worth a look, not a failure.')
     with pd.option_context('display.max_colwidth', None, 'display.max_columns', None):
         display(d['interpretation'])
     if 'overlap_comparison' in d:
-        print('BEFORE / AFTER OVERLAP REVIEW: validation chose the model; these VIFs describe the training matrix.')
+        print('Before and after the overlap review. Validation scores chose the model; the VIFs describe the training data.')
         cols = ['Stage', 'Predictors', 'Transformed inputs', 'VIF >=10', 'Maximum VIF'] + (['Hit_precision', 'Hit_F1', 'Macro_F1'] if 'class_metrics' in d else ['MAE']) + ['Removed']
         with pd.option_context('display.max_colwidth', None): display(d['overlap_comparison'][cols].round(4))
-    print('Prediction quality: lower MAE/RMSE is better; higher F1/recall/accuracy is better. Training and test scores are descriptive.')
+    print('Prediction quality. Lower MAE and RMSE are better; higher F1, recall and accuracy are better. These scores are for reporting, not tuning.')
     if 'class_metrics' in d:
         display(d['performance'][['Split', 'Accuracy', 'Balanced accuracy', 'Macro F1', 'Hit precision', 'Hit recall', 'Hit F1', 'Majority baseline accuracy']].round(3))
         display(d['class_metrics'].round(3))
     else:
         display(d['performance'].round(3))
-    print('Overlapping inputs: VIF 1 = no linear overlap; 5–10 = review; >10 = high; infinity = exact dependence. Thresholds are guidelines.')
+    print('Overlapping inputs. A VIF of 1 means no overlap, 5–10 is worth a look, over 10 is high, and infinite means an exact duplicate. These cutoffs are rules of thumb.')
     top = d['collinearity']['vif'].head(5).copy()
     top['Feature'] = top.Feature.str.replace(r'^(numeric|binary|categorical)__', '', regex=True)
     with pd.option_context('display.max_colwidth', None):display(top)
-    print('Next steps are experiments, not automatic changes. Compare them using training-only chronological validation. High VIF alone does not invalidate predictions.')
+    print('The next steps are suggestions to try, not changes to make automatically. Compare them using chronological validation on the training data. A high VIF on its own does not make predictions worse.')
     if ns.get('SHOW_DIAGNOSTIC_DETAILS', False):
-        print('OPTIONAL TECHNICAL DETAILS')
+        print('Technical details')
         for key in ['checks', 'folds', 'missingness', 'unseen_categories', 'distribution_shift', 'validation', 'estimator', 'duplicate_patterns', 'class_balance', 'reliability', 'training_residuals', 'residual_patterns', 'ols_influence']:
             if key in d:
                 print(key.replace('_', ' ').title()); display(d[key])
@@ -356,5 +362,5 @@ def show_diagnostics(ns):
             if key in d:
                 print(key); display(d[key]['summary']); display(d[key]['vif']); display(d[key]['correlations'])
     else:
-        print('Set SHOW_DIAGNOSTIC_DETAILS = True in the top controls for all technical tables. All tables remain in diagnostic_results.')
+        print('Set SHOW_DIAGNOSTIC_DETAILS = True in the controls at the top to show all tables. They are also stored in diagnostic_results.')
     return d

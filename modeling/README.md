@@ -7,7 +7,7 @@ There are **two different prediction tasks**. Choose the folder that matches you
 | Predict a viewer rating | `vote_average` | `model_data_rating.csv` — 13,276 movies | [Linear models](rating_models/linear_model.ipynb) |
 | Predict bust / moderate / hit | `success` (0, 1, 2) | `model_data_success.csv` — 6,919 movies | [Logistic regression](success_models/logistic_regression.ipynb) |
 
-Use the project Python environment, run each notebook from its own subfolder, and run cells from top to bottom. Model notebooks read the saved data; they do not overwrite CSVs.
+Use the project Python environment, run each notebook from its own subfolder, and run cells from top to bottom. 
 
 ## Five-section notebooks
 
@@ -19,7 +19,7 @@ Every model now uses the same layout:
 4. **Final results:** baseline versus selected training/test scores and one main plot. KNN also shows one short PCA/no-PCA validation comparison.
 5. **Diagnostics:** brief safeguards, before/after VIF, limitations and report export.
 
-Repeated fold construction, scoring and reporting live in [model_workflow.py](helpers/model_workflow.py). The model itself stays in each notebook. All original/settings-only/before-trim/selected versions remain in saved reports and the app.
+Shared code for folds, scoring, and saving reports lives in [model_workflow.py](helpers/model_workflow.py), but each model is still defined in its own notebook. Every version of each model (original, settings-only, before overlap trim, and selected) is saved in the reports and shown in the app.
 
 | Top switch | Default | Shows |
 |---|---|---|
@@ -27,7 +27,7 @@ Repeated fold construction, scoring and reporting live in [model_workflow.py](he
 | `SHOW_COEFFICIENTS` | False | Largest coefficients for linear/logistic estimators. |
 | `SHOW_DIAGNOSTIC_DETAILS` | False | Full diagnostic tables. |
 
-The repeated director-rating-history experiment is now one [shared notebook](../data_visualization/history_feature_comparison.ipynb). All-model charts remain in [model visualizations](../data_visualization/model_visualizations.ipynb). See the [rating](rating_models/README.md) or [success](success_models/README.md) guide for model details.
+####### The repeated director-rating-history experiment is now one [shared notebook](../data_visualization/history_feature_comparison.ipynb). All-model charts remain in [model visualizations](../data_visualization/model_visualizations.ipynb). See the [rating](rating_models/README.md) or [success](success_models/README.md) guide for model details.
 
 ## How we compare models
 
@@ -42,30 +42,31 @@ Settings and features are selected using three earlier-to-later validation split
 
 **Ratings:** prefer lower MAE. **Success:** require at least 70% mean validation hit precision, then compare hit F1; also report three-class macro F1 and moderate recall. The success guide explains the trade-off.
 
-The expanded rating dataset has a different test population from earlier experiments. These data and results have also been inspected repeatedly, so results are exploratory rather than an independent final evaluation.
+We examined the test results more than once during the project, so treat them as exploratory rather than a final, independent evaluation. Rating results from before we expanded the rating dataset used different test movies and should not be compared with the current ones.
 
-## Tuning and graphs
-
-Change settings in the **Tuning controls** cell at the top of each notebook, save, and Run All. The final cell refreshes local reports for [model_visualizations.ipynb](../data_visualization/model_visualizations.ipynb). This combines graphs for every model; see the [visualization guide](../data_visualization/README.md).
+After changing settings, Run All. The final cell refreshes local reports for [model_visualizations.ipynb](../data_visualization/model_visualizations.ipynb). This combines graphs for every model; see the [visualization guide](../data_visualization/README.md).
 
 ## Diagnostics
 
 Every notebook includes training-matrix multicollinearity checks and model-appropriate quality checks before report export. See the [diagnostics guide](DIAGNOSTICS.md) for VIF, numerical stability, leakage safeguards, residuals, class balance, probability quality, and interpretation limits. These checks do not change models automatically.
 
-Overlap review now tests predefined genre/history trims inside training validation, retuning existing candidate settings. Top controls expose the presets and tolerances. **Before overlap trim** preserves the previous selected model; **Validation-selected** includes the final review. See the [diagnostics guide](DIAGNOSTICS.md) for rules and before/after results. Dataset columns are unchanged.
+Each notebook also tests dropping overlapping genre and director-history predictors, retuning the model each time. Reports include both the **Selected** model and the **Before overlap trim** model. The [diagnostics guide](DIAGNOSTICS.md) has the rules and before-and-after results.
 
+## Model notes
 
-## Verify the workflow
+The rating [linear notebook](rating_models/linear_model.ipynb) fits OLS, Ridge, Lasso, and Elastic Net together. Edit their grids in `LINEAR_VARIANTS`, and the one with the lowest validation MAE is selected. All four are kept in the report, the charts, and the app. That gives five rating notebooks and five success notebooks in total.
 
-`python tests/verify_model_workflow.py` checks repeated-date fold separation, invalid source/target rejection, and that changing only test outcomes cannot change selection or fitted predictions. The simplification was also checked against every pre-refactor model variant's features, thresholds, scores and held-out predictions. CSVs and unrelated project edits were preserved.
+The larger gradient boosting grids were tested for both tasks. The 432-candidate grid won for ratings and is used there. For success, the smaller grid beat the 54-candidate grid on validation hit F1. The subfolder guides have details.
 
+The [director-history experiment](../data_visualization/history_feature_comparison.ipynb) tests whether the nine director-history features help Lasso and the logistic model, using only training data. Charts comparing every model are in [model visualizations](../data_visualization/model_visualizations.ipynb).
 
-Shared dates, folds, task objectives and metric goals live in [project_policy.py](helpers/project_policy.py). Every active notebook imports them; changing a model's search settings does not silently change its objective. Check with `python tests/verify_project_consistency.py --artifacts`.
+## Shared code and checks
 
-The shared [director-history experiment](../data_visualization/history_feature_comparison.ipynb) now compares tuned lasso and three-class logistic with versus without **all nine** director-history fields. It uses nested chronological validation entirely inside training; the later test set is not scored.
+Dates, folds, and the goals each task is scored on are defined once in [project_policy.py](helpers/project_policy.py), and every notebook imports them. Changing a model's search settings can't accidentally change what it's optimizing for. Other shared code is in [helpers/](helpers/README.md).
 
-Shared Python code lives in [helpers/](helpers/README.md). Verification scripts live in [tests/](../tests/README.md).
+To check the workflow, run these from the repo root:
 
-Merasia's expanded gradient-boosting grids were tested in both notebooks. Rating Gradient Boosting uses her 432-candidate grid, which won on validation MAE; success Gradient Boosting keeps the compact grid, which beat her 54-candidate grid on validation hit F1. Her rating feature-importance view is available with `SHOW_FEATURE_IMPORTANCE`. The merge preserves canonical datasets, three-class labels, shared goals, and the removed legacy models' absence.
+    python tests/verify_model_workflow.py
+    python tests/verify_project_consistency.py --artifacts
 
-The rating [linear notebook](rating_models/linear_model.ipynb) combines OLS, Ridge, Lasso and Elastic Net. Edit their grids in `LINEAR_VARIANTS`; the lowest validation MAE chooses the family winner. All four variants remain in the saved report, visualization charts and app comparison. There are five rating notebooks and five success notebooks.
+The first checks that validation folds don't overlap on dates, that bad inputs are rejected, and that changing test outcomes can't affect model selection or predictions. The second checks that every notebook uses the shared goals. More checks are in [tests/](../tests/README.md).

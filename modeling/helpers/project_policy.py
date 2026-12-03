@@ -1,4 +1,4 @@
-"""Shared evaluation policy for every active model and the app."""
+"""Evaluation settings shared by every model and the app."""
 CUTOFF_DATE = '2017-11-18'
 N_VALIDATION_SPLITS = 3
 RATING_SELECTION_METRIC = 'MAE'
@@ -20,6 +20,6 @@ DIRECTOR_HISTORY_FEATURES = (
 
 def check_objective(controls, task):
     expected = SUCCESS_SELECTION_METRIC if task == 'success' else RATING_SELECTION_METRIC
-    assert controls['TUNING_METRIC'] == expected, 'Use the shared project selection metric.'
+    assert controls['TUNING_METRIC'] == expected, 'TUNING_METRIC must match the project-wide selection metric.'
     if task == 'success':
-        assert controls['MIN_VALIDATION_PRECISION'] == SUCCESS_MIN_VALIDATION_PRECISION, 'Use the shared hit precision requirement.'
+        assert controls['MIN_VALIDATION_PRECISION'] == SUCCESS_MIN_VALIDATION_PRECISION, 'MIN_VALIDATION_PRECISION must match the project-wide hit precision requirement.'
