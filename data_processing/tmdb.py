@@ -1,3 +1,4 @@
+# AI-assisted revisions; see docs/AI_USAGE.md for assistance and verification details.
 """Small TMDB client for scripts and notebooks; credentials stay in .env."""
 
 import os

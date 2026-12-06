@@ -1,3 +1,4 @@
+# AI-assisted revisions; see docs/AI_USAGE.md for assistance and verification details.
 """Test the selection rules and fold handling in overlap_review.
 
 Uses small made-up data; no project data is changed.

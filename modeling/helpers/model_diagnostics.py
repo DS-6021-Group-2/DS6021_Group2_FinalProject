@@ -323,7 +323,7 @@ def interpret_diagnostics(ns, d):
         'If flagged, check feature scaling, tol and max_iter on the training data.')
     add('LIMITATION', 'Later movies differ', 'See the drift and reliability tables',
         'Test movies come from later years. Missing budgets and director histories compiled after the fact may limit how well the model generalizes.',
-        'Note these limits in the write-up. The test period has already been looked at, so do not use it to choose new settings.')
+        'Document these limits. These tables report evaluation results; choose new settings using chronological validation within the training period.')
     return pd.DataFrame(rows)
 
 

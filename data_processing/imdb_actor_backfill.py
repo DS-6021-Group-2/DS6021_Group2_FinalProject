@@ -1,3 +1,4 @@
+# AI-assisted revisions; see docs/AI_USAGE.md for assistance and verification details.
 """
 Goal: Recover only 1985–1990 IMDb feature-film credits for current TMDB leads.
 Creates supplements; never rewrites an existing source or model dataset.

@@ -1,3 +1,4 @@
+# AI-assisted revisions; see docs/AI_USAGE.md for assistance and verification details.
 """Test whether the nine director-history features improve the rating and success models.
 
 Each model is compared with and without those features, using nested

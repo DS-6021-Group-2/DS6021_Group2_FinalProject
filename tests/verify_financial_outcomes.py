@@ -1,3 +1,4 @@
+# AI-assisted revisions; see docs/AI_USAGE.md for assistance and verification details.
 """Checks financial labels, hit-threshold rule and metrics, and that the datasets are consistent.
 
 Only reads the project data. No edits are made.

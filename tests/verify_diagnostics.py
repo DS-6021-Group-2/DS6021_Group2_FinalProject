@@ -1,3 +1,4 @@
+# AI-assisted revisions; see docs/AI_USAGE.md for assistance and verification details.
 """Check the VIF calculation in model_diagnostics against known answers.
 
 Uses random made-up data; no project data is read or changed.

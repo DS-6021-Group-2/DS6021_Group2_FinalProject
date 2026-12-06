@@ -1,3 +1,4 @@
+# AI-assisted revisions; see docs/AI_USAGE.md for assistance and verification details.
 """Test the safeguards in model_workflow on a small made-up dataset.
 
 The synthetic data is written to a temporary folder; the project's CSV files are not used.

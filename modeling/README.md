@@ -11,6 +11,8 @@ Use the project Python environment, run each notebook from its own subfolder, an
 
 ## Five-section notebooks
 
+The tracked [experiment logs](../docs/experiments/README.md) preserve validation comparisons and decision explanations, including historical binary experiments removed from the shorter notebooks.
+
 Every model now uses the same layout:
 
 1. **Setup and controls:** edit model/search settings and optional output switches.

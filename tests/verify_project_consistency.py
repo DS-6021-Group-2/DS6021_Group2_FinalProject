@@ -1,3 +1,4 @@
+# AI-assisted revisions; see docs/AI_USAGE.md for assistance and verification details.
 """Check that the models, datasets and app all use the same settings and labels.
 
 Only the current models are checked. Older dated snapshots are kept for reference and are not checked.
