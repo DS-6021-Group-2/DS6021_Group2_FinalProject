@@ -4,6 +4,20 @@ Target: TMDB `vote_average`, on a 0–10 scale. The current cohort includes movi
 
 Unless explicitly labeled test, numerical results below are mean validation scores. An original-to-selected comparison includes multiple changes and is not a controlled experiment on one setting.
 
+## Source notebooks by model
+
+The current notebooks run the searches used in the final workflow. The earlier versions preserve the longer experiments and explanations from before the notebooks were shortened. Their scores may use different settings or movie cohorts; they are development records, not substitutes for the final results below.
+
+| Rating setup | Current source notebook | Earlier experiment source |
+|---|---|---|
+| Linear regression, with Ridge, Lasso, and Elastic Net variants | [linear_model.ipynb](../../modeling/rating_models/linear_model.ipynb) | Separate [OLS](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/78a0f6a/Modeling_scripts/rating_models/linear_model.ipynb), [Ridge](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/78a0f6a/Modeling_scripts/rating_models/ridge_model.ipynb), [Lasso](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/78a0f6a/Modeling_scripts/rating_models/lasso_model.ipynb), and [Elastic Net](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/78a0f6a/Modeling_scripts/rating_models/elastic_net_model.ipynb) notebooks at `78a0f6a`: settings, feature groups, and model-specific checks. |
+| Random forest | [random_forest.ipynb](../../modeling/rating_models/random_forest.ipynb) | [Notebook at 78a0f6a](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/78a0f6a/Modeling_scripts/rating_models/random_forest.ipynb): tuning, feature groups, and earlier director-rating-history comparison. |
+| Gradient boosting | [gradient_boosting.ipynb](../../modeling/rating_models/gradient_boosting.ipynb) | [Notebook at 42ac464](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/42ac464/Modeling_scripts/rating_models/gradient_boosting.ipynb): expanded settings search, feature groups, and history comparison. |
+| KNN | [knn.ipynb](../../modeling/rating_models/knn.ipynb) | [Initial notebook at a29d2be](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/a29d2be/Modeling_scripts/rating_models/knn.ipynb) and [PCA comparison added at 2e93203](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/2e93203/Modeling_scripts/rating_models/knn.ipynb). |
+| KNN + PCA | [knn_pca.ipynb](../../modeling/rating_models/knn_pca.ipynb) | [Notebook at 78a0f6a](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/78a0f6a/Modeling_scripts/rating_models/knn_pca.ipynb): neighbor/PCA tuning, feature groups, and a paired no-PCA comparison. |
+
+In each current notebook, **Setup and controls** defines the comparisons and **Validation and tuning** runs them. The shared implementation is in [model_workflow.py](../../modeling/helpers/model_workflow.py). Model reports are identified by `rating/linear_model`, `rating/random_forest`, `rating/gradient_boosting`, `rating/knn`, and `rating/knn_pca` in [comparisons.json](../../app/artifacts/comparisons.json); all four linear variants are nested in the linear-family entry.
+
 ## R1. Settings and feature selection across regression methods
 
 Each method compares its settings and feature groups on the same three chronological validation folds. Linear models compare movie characteristics, then director history, actor history, and all features. Plain KNN also compares compact feature presets. The number of settings below counts grid combinations, not all fits across folds, groups, and overlap trials.
@@ -25,11 +39,15 @@ Gradient boosting had lower validation MAE than Lasso across model families. Las
 
 ## R2. Expanded gradient boosting search
 
+**Sources:** [current gradient boosting notebook](../../modeling/rating_models/gradient_boosting.ipynb), [earlier expanded-search notebook](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject/blob/42ac464/Modeling_scripts/rating_models/gradient_boosting.ipynb), and [recorded search notes](../../modeling/rating_models/README.md).
+
 The [recorded search comparison](../../modeling/rating_models/README.md) reports approximately 0.491 validation MAE for the earlier compact grid and 0.487 for the 432-setting grid. The expanded grid was retained. Its exact pre-overlap reference MAE is 0.486360; the leaner selected model has MAE 0.487218.
 
 The expansion comparison is a recorded development result. The current report stores the active grid, not a complete candidate-by-candidate archive of both historical searches. It is distinct from the original all-feature model's MAE of 0.489300.
 
 ## R3. Overlap-removal experiments
+
+**Sources:** each current model notebook above, [review_overlap](../../modeling/helpers/overlap_review.py), and the `overlap_review` records in [comparisons.json](../../app/artifacts/comparisons.json).
 
 Candidate exclusions are predefined in [overlap_review.py](../../modeling/helpers/overlap_review.py). Every candidate is evaluated inside training-period validation; VIF is descriptive and does not automatically select deletions. The rule prefers fewer raw predictors within 0.002 MAE of the best candidate, with documented tie-breaking.
 
@@ -48,6 +66,8 @@ Decision: retain the selected leaner candidates. Random forest and gradient boos
 
 ## R4. Fixed-settings KNN comparison with and without PCA
 
+**Sources:** [knn_pca.ipynb](../../modeling/rating_models/knn_pca.ipynb) and the `show_pca_comparison` function in [model_workflow.py](../../modeling/helpers/model_workflow.py).
+
 The [PCA notebook](../../modeling/rating_models/knn_pca.ipynb) clones the original pipeline and compares retaining PCA versus bypassing it, using the same features, original settings, and three validation folds.
 
 | Version | Validation MAE | Validation RMSE | Validation R² |
@@ -58,6 +78,8 @@ The [PCA notebook](../../modeling/rating_models/knn_pca.ipynb) clones the origin
 Interpretation: PCA slightly worsened prediction quality in this paired comparison. Both modeling approaches remain documented. This comparison is distinct from the independently tuned plain-KNN notebook, which has different feature presets and its own search.
 
 ## R5. All-director-history ablation
+
+**Sources:** [history_feature_comparison.ipynb](../../data_visualization/history_feature_comparison.ipynb), [director_history_comparison.py](../../modeling/helpers/director_history_comparison.py), and [saved fold results](../../data_visualization/director_history_results.json).
 
 The [history notebook](../../data_visualization/history_feature_comparison.ipynb) compares Lasso with and without all nine director-history fields. Both arms retune the same grid independently, using three outer and three inner chronological folds within the training period. The [tracked fold records](../../data_visualization/director_history_results.json) preserve the evidence.
 

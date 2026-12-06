@@ -4,9 +4,14 @@ These logs explain what we tried in Movie Success Prediction, the validation res
 
 | Log | What it covers |
 |---|---|
-| [Viewer ratings](rating_experiments.md) | Five rating setups, including the four linear variants, feature comparisons, PCA, and director history. |
-| [Financial success](success_experiments.md) | Five three-class classifiers, settings, hit thresholds, feature comparisons, and PCA. |
-| [Earlier binary models](historical_binary_experiments.md) | Original logistic and random forest experiments, including fold counts and precision requirements. These used two classes and are separate from the final three-class results. |
+| [Viewer ratings](rating_experiments.md) | Sources for all five rating setups, including the four linear variants, feature comparisons, PCA, and director history. |
+| [Financial success](success_experiments.md) | Sources for all five financial classifiers and their experiments. Earlier binary experiments are preserved in a separate section of this same log. |
+
+## Sources for each model
+
+Open [rating sources](rating_experiments.md#source-notebooks-by-model) or [success sources](success_experiments.md#source-notebooks-by-model) to find each model's current notebook and earlier experiment version. The current notebook links lead to the final workflow; Git commit links preserve the original, longer comparisons and explanations. Each additional experiment also identifies its notebook, shared helper, or saved results.
+
+There are two experiment logs. The [earlier binary experiments](success_experiments.md#earlier-binary-experiments) now sit at the end of the success log and are clearly distinguished from the final three-class results.
 
 ## How models were compared
 
@@ -26,7 +31,7 @@ We also tested removing overlapping predictors, allowing small changes in valida
 
 ## Where to find the evidence
 
-The logs use saved notebook outputs, [packaged comparison results](../../app/artifacts/comparisons.json), and [director-history results](../../data_visualization/director_history_results.json). Earlier notebooks are linked by Git commit in the binary experiment log. Writing these logs did not retrain models.
+The logs use saved notebook outputs, [packaged comparison results](../../app/artifacts/comparisons.json), and [director-history results](../../data_visualization/director_history_results.json). Earlier notebooks are linked by Git commit in each model's source table. Writing these logs did not retrain models.
 
 Full local reports are saved in `data_visualization/results/` and ignored by Git. They include original, settings-only, before-trim, and selected results, predictions, and fold records. They do not contain every grid-search candidate's scores.
 

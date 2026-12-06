@@ -14,10 +14,9 @@ The logs preserve the evidence and explanations behind modeling decisions, inclu
 
 | Log | What it documents |
 |---|---|
-| [Viewer ratings](experiments/rating_experiments.md) | Settings and feature comparisons for all rating methods, overlap removal, PCA, and director history. |
-| [Financial success](experiments/success_experiments.md) | Final three-class models, precision requirements, thresholds, feature groups, and dimensionality reduction. |
-| [Historical binary experiments](experiments/historical_binary_experiments.md) | Earlier two-class comparisons of fold counts, precision requirements, predictor lists, and parameter grids. |
+| [Viewer ratings](experiments/rating_experiments.md) | Source notebooks for each rating setup, settings and feature comparisons, overlap removal, PCA, and director history. |
+| [Financial success](experiments/success_experiments.md) | Source notebooks for each financial classifier, three-class experiments, and a separate section preserving earlier binary experiments. |
 
-Each log identifies its sources and distinguishes validation evidence from test results. The [experiment guide](experiments/README.md) explains reproduction and the limits of the saved records.
+Each log links to current notebooks and earlier experiment versions, and distinguishes validation evidence from test results. The [experiment guide](experiments/README.md) explains where to find the code and saved records.
 
 See the [project README](../README.md) for setup, verified findings, and navigation.

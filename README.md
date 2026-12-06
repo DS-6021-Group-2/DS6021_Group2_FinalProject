@@ -57,7 +57,7 @@ We tuned predictors and settings using three expanding, time-ordered validation 
 
 The [experiment logs](docs/experiments/README.md) record what we compared, validation results, and why we kept or rejected each setup. They cover settings, feature groups, overlapping inputs, PCA, and director history, with links to the executable notebooks and saved evidence.
 
-See [rating experiments](docs/experiments/rating_experiments.md), [three-class success experiments](docs/experiments/success_experiments.md), and [historical binary experiments](docs/experiments/historical_binary_experiments.md). Earlier two-class results are labeled separately from the final three-class results.
+See [rating experiments](docs/experiments/rating_experiments.md) and [success experiments](docs/experiments/success_experiments.md) for each model's source notebooks, results, and decisions. Earlier binary experiments are preserved in a separate section of the success log, clearly labeled apart from the final three-class results.
 
 ## Environment and running the project
 
