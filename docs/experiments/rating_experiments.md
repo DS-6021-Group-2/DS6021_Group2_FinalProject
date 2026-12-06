@@ -1,6 +1,6 @@
 # Viewer-rating experiments
 
-Target: TMDB `vote_average`, on a 0–10 scale. The current cohort includes movies without usable financial outcomes. The [shared evaluation assumptions](README.md#evaluation-assumptions) apply throughout.
+Target: TMDB `vote_average`, on a 0–10 scale. The current cohort includes movies without usable financial outcomes. The [shared evaluation setup](README.md#how-models-were-compared) applies throughout.
 
 Unless explicitly labeled test, numerical results below are mean validation scores. An original-to-selected comparison includes multiple changes and is not a controlled experiment on one setting.
 

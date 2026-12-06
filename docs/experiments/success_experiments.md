@@ -2,7 +2,7 @@
 
 Target: `success`, where **0 = Bust** (revenue/budget ≤ 1), **1 = Moderate success** (1 < ratio < 2.5), and **2 = Hit** (ratio ≥ 2.5). Only financially eligible movies are included. These ratios describe reported revenue relative to production budget, not audited profit.
 
-The [evaluation assumptions](README.md#evaluation-assumptions) apply. Scores here are mean training-period validation scores unless labeled test. Earlier two-class experiments are documented [separately](historical_binary_experiments.md).
+The [shared evaluation setup](README.md#how-models-were-compared) applies. Scores here are mean training-period validation scores unless labeled test. Earlier two-class experiments are documented [separately](historical_binary_experiments.md).
 
 ## S1. Settings, feature-group, and hit-threshold comparisons
 

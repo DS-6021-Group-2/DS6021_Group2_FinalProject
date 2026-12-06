@@ -1,37 +1,41 @@
-# Model experiment logs
+# Experiment logs
 
-These tracked logs record what we compared, the validation evidence, the decision, and its limitations. They supplement the five-section model notebooks and preserve explanations that were shortened during cleanup. They address the rubric's requirement that experiments be clearly tracked and assumptions explained.
+These logs explain what we tried in Movie Success Prediction, the validation results, and why we kept or rejected each setup. They preserve explanations that were shortened in the model notebooks.
 
-| Log | Scope |
+| Log | What it covers |
 |---|---|
-| [Rating experiments](rating_experiments.md) | All eight regression methods, settings and feature comparisons, overlap removal, PCA, and director history. |
-| [Success experiments](success_experiments.md) | All five final three-class classifiers, precision/recall tradeoffs, thresholds, overlap removal, PCA, and director history. |
-| [Historical binary experiments](historical_binary_experiments.md) | Earlier logistic and random forest experiments, including three versus five folds, precision requirements, and predictor lists. These are not final three-class results. |
+| [Viewer ratings](rating_experiments.md) | Five rating setups, including the four linear variants, feature comparisons, PCA, and director history. |
+| [Financial success](success_experiments.md) | Five three-class classifiers, settings, hit thresholds, feature comparisons, and PCA. |
+| [Earlier binary models](historical_binary_experiments.md) | Original logistic and random forest experiments, including fold counts and precision requirements. These used two classes and are separate from the final three-class results. |
 
-## Evaluation assumptions
+## How models were compared
 
-- Current ratings use 13,276 movies: 9,405 for training and 3,871 for later testing. Current financial models use 6,919 movies: 5,535 for training and 1,384 for later testing.
-- Training releases precede November 18, 2017; test releases are on or after that date. Three expanding chronological validation folds stay within training. Equal release dates stay together.
-- Missing-value filling, encoding, scaling, polynomial expansion, PCA, and exact-redundancy removal, where used, are fitted within each training fold.
-- Rating selection prioritizes mean validation MAE. Financial selection requires at least 70% mean validation hit precision, then prioritizes hit F1 among qualifying candidates. The 70% goal is different from the probability threshold used to assign a Hit label.
-- Overlap review can retain fewer inputs within the documented validation tolerances. Original-to-selected changes can include settings, feature groups, thresholds, and overlap removal; they are not isolated hyperparameter effects.
-- Historical outcome values and ratings are retrospective snapshots. Earlier release dates do not prove when those outcomes became available. Missing finances and the collection's eligibility rules limit generalization.
-- Test results were examined repeatedly during project development. Treat them as exploratory performance estimates; use training-period validation for model decisions.
+Training uses movies released before November 18, 2017. The test period starts on that date.
 
-## Sources and reproduction
+| Task | Training movies | Test movies |
+|---|---:|---:|
+| Viewer rating | 9,405 | 3,871 |
+| Financial success | 5,535 | 1,384 |
 
-Current values were checked against [packaged comparisons](../../app/artifacts/comparisons.json), [shared selection policy](../../modeling/helpers/project_policy.py), model notebook outputs, and the tracked [director-history results](../../data_visualization/director_history_results.json). The logs document recorded runs; writing these logs did not retrain models.
+We compared predictors, model settings, and financial prediction thresholds using three expanding chronological validation folds within the training data. Preprocessing was fitted separately within each training fold. After selection, the chosen models were fitted on all training movies and evaluated on the separate later test movies.
 
-The executable searches remain in the [rating notebooks](../../modeling/rating_models/README.md), [success notebooks](../../modeling/success_models/README.md), and [shared workflow](../../modeling/helpers/model_workflow.py). Run notebooks from their own folders using the environment described in the [project setup](../../README.md). This workspace uses `/opt/miniconda3/envs/ds6001/bin/python` for Python commands.
+- **Ratings:** prioritize the lowest average validation MAE.
+- **Financial success:** require at least 70% average validation hit precision, then prioritize hit F1 among qualifying candidates. The precision goal is different from the probability threshold used to label a movie as a Hit.
 
-After a run, the `run` dictionary retains `search.cv_results_`, `selection_fold_results`, `improvement_summary`, and overlap-review candidates. In the linear notebook, each variant also has its own entry in `linear_runs`. These contain more detail than the default displayed tables.
+We also tested removing overlapping predictors, allowing small changes in validation scores in exchange for fewer inputs. Each log explains the rules. Original-to-selected comparisons can include several changes, so they do not isolate the effect of one setting.
 
-`SHOW_EXTRA_COMPARISONS = True` displays extra comparisons, but some tables show only the first 12 rows. The full in-memory tables remain available. `SHOW_DIAGNOSTIC_DETAILS = True` displays the full diagnostic tables. Changing code cells changes notebook fingerprints; refreshing or exporting artifacts is a separate step.
+## Where to find the evidence
 
-Full per-movie reports in `data_visualization/results/` are local, Git-ignored outputs. They preserve original, settings-only, before-overlap-trim, and selected versions, feature-fold results, and overlap-fold results. They do not preserve every grid-search candidate's complete CV table. The tracked app comparisons preserve compact scores and metadata; these Markdown logs preserve the reasoning. Git history retains the older custom experiments.
+The logs use saved notebook outputs, [packaged comparison results](../../app/artifacts/comparisons.json), and [director-history results](../../data_visualization/director_history_results.json). Earlier notebooks are linked by Git commit in the binary experiment log. Writing these logs did not retrain models.
 
-Model-wide charts are in [model visualizations](../../data_visualization/model_visualizations.ipynb). The paired history experiment is in [history feature comparison](../../data_visualization/history_feature_comparison.ipynb).
+Full local reports are saved in `data_visualization/results/` and ignored by Git. They include original, settings-only, before-trim, and selected results, predictions, and fold records. They do not contain every grid-search candidate's scores.
 
-## Updating a log
+See [model visualizations](../../data_visualization/model_visualizations.ipynb) for comparison graphs and [history feature comparison](../../data_visualization/history_feature_comparison.ipynb) for the director-history experiment. Data coverage and history limitations are described in the [codebook](../CODEBOOK.md#interpretation).
 
-For each new experiment, record the task and outcome definition, notebook or commit, comparison, validation setup, scores, decision and reason, and any changed assumptions. Identify validation and test scores explicitly. Report small differences and precision-goal failures honestly; do not describe a test-score improvement as the basis for selection.
+## Viewing more detail
+
+Follow the [modeling guide](../../modeling/README.md) to run a notebook from its own folder. Set `SHOW_EXTRA_COMPARISONS = True` for extra comparisons or `SHOW_DIAGNOSTIC_DETAILS = True` for full diagnostics. Some displayed tables show only the first 12 rows.
+
+After a run, full search and comparison tables are available in `run['search'].cv_results_`, `run['selection_fold_results']`, `run['improvement_summary']`, and `run['overlap_review']`. The linear notebook also keeps each variant in `linear_runs`. If notebook code changes, follow the [artifact refresh instructions](../../app/README.md#rebuild-artifacts-offline) before updating the app.
+
+For a new experiment, add what you compared, its validation scores, your decision and reason, and a link to the supporting notebook or report. Label any test scores separately.
