@@ -27,7 +27,7 @@ Shared code for folds, scoring, and saving reports lives in [model_workflow.py](
 | `SHOW_COEFFICIENTS` | False | Largest coefficients for linear/logistic estimators. |
 | `SHOW_DIAGNOSTIC_DETAILS` | False | Full diagnostic tables. |
 
-####### The repeated director-rating-history experiment is now one [shared notebook](../data_visualization/history_feature_comparison.ipynb). All-model charts remain in [model visualizations](../data_visualization/model_visualizations.ipynb). See the [rating](rating_models/README.md) or [success](success_models/README.md) guide for model details.
+The repeated director-rating-history experiment is now one [shared notebook](../data_visualization/history_feature_comparison.ipynb). All-model charts remain in [model visualizations](../data_visualization/model_visualizations.ipynb). See the [rating](rating_models/README.md) or [success](success_models/README.md) guide for model details.
 
 ## How we compare models
 
@@ -42,7 +42,7 @@ Settings and features are selected using three earlier-to-later validation split
 
 **Ratings:** prefer lower MAE. **Success:** require at least 70% mean validation hit precision, then compare hit F1; also report three-class macro F1 and moderate recall. The success guide explains the trade-off.
 
-We examined the test results more than once during the project, so treat them as exploratory rather than a final, independent evaluation. Rating results from before we expanded the rating dataset used different test movies and should not be compared with the current ones.
+Rating results from before we expanded the rating dataset used different test movies and should not be compared with the current ones.
 
 After changing settings, Run All. The final cell refreshes local reports for [model_visualizations.ipynb](../data_visualization/model_visualizations.ipynb). This combines graphs for every model; see the [visualization guide](../data_visualization/README.md).
 

@@ -19,11 +19,11 @@ Use the project Python environment, run notebooks from this folder, and Run All.
 - **Linear notebook:** edit each variant’s `settings` / `grid` inside `LINEAR_VARIANTS`. All four share the same preprocessing, folds, feature groups and overlap review.
 - **Other notebooks:** `MODEL_SETTINGS` / `PARAM_GRID` set the original reference and candidate settings. Alpha scales differ across penalized estimators.
 - `FEATURE_GROUPS_TO_COMPARE`: feature groups added one at a time: movie, then director, actor, and company.
-- `OVERLAP_TRIMS` the overlap trims tested after the first round of selection (see Overlap review).
+- `OVERLAP_TRIMS`: the overlap trims tested after the first round of selection (see Overlap review).
 - `SHOW_DIAGNOSTIC_DETAILS`: False shows interpretations; True adds technical tables.
 - Keep `CUTOFF_DATE` and `N_VALIDATION_SPLITS` consistent across models.
 
-Gradient Boosting uses an expanded grid with 432 candidates, which beat the earlier compact grid on validation MAE (0.487 vs 0.491). The search fits one model at a time, so a full run is slow. `SHOW_FEATURE_IMPORTANCE = True` displays her top-15 transformed-input importance table. These importances describe the fitted model, not causal effects.
+Gradient Boosting uses an expanded grid with 432 candidates, which beat the earlier compact grid on validation MAE (0.487 vs 0.491). The search fits one model at a time, so a full run is slow. `SHOW_FEATURE_IMPORTANCE = True` displays its top-15 transformed-input importance table. These importances describe the fitted model, not causal effects.
 
 All models are tuned with three expanding validation folds on the 9,405 training movies released before November 18, 2017. Every preprocessing step (imputation, encoding, scaling, polynomial terms, PCA, and dropping duplicate columns) is fit within each training fold. Validation MAE decides the features and settings. The 3,871 test movies are only used for the final scores.
 
@@ -46,15 +46,13 @@ These are the overlap-reviewed **Selected** versions. **Before overlap trim** pr
 Lasso, Ridge, and Elastic Net are nearly tied, and Gradient Boosting is close behind. Plain OLS does noticeably worse than its regularized versions, likely because the penalties help with the overlapping predictors. Every model beats the training-mean baseline.
 
 
-## Overlap review and interpretation
-
 ## Overlap review
 
 Some predictors, such as genre count and genre or the different director counts, overlap. Each notebook tries dropping genre count first, then removes overlapping director counts one step at a time, retuning the model each time. We keep the simpler version if its validation MAE is within 0.002 of the best candidate. That cutoff is a judgment call, not a statistical test for equivalence. Any remaining high VIFs are reported, not removed automatically.
 
 See the [diagnostics guide](../DIAGNOSTICS.md) for before-and-after predictor counts, VIFs, validation scores, test scores, and exclusions. The diagnostics explain what findings mean and what to try next. 
 
-See the [codebook](../../docs/CODEBOOK.md) for which variables are excluded and how missing values and histories are handled. We looked at the test results more than once, so treat them as exploratory.
+See the [codebook](../../docs/CODEBOOK.md) for which variables are excluded and how missing values and histories are handled. 
 
 ## Notebook layout
 

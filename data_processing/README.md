@@ -39,7 +39,7 @@ The result has 2,475 busts, 1,940 moderate successes, and 2,504 hits out of 6,91
 Source snapshots were collected on October 28, 2026; later pulls can change.
 
 - TMDB: put the Read Access Token in the repo-root `.env` as `token=<your token>`. Git ignores the `.env` file. See the [TMDB API documentation](https://developer.themoviedb.org/) to get a Read Access Token.
-- IMDb director data: place `title.basics.tsv.gz`, `title.crew.tsv.gz`, and `name.basics.tsv.gz` from [IMDb's dataset page](https://datasets.imdbws.com/)in `data/`. The actor supplement: also needs `title.principals.tsv.gz`. IMDb datasets are for personal, non-commercial use only.
+- IMDb director data: place `title.basics.tsv.gz`, `title.crew.tsv.gz`, and `name.basics.tsv.gz` from [IMDb's dataset page](https://datasets.imdbws.com/) in `data/`. The actor supplement also needs `title.principals.tsv.gz`. IMDb datasets are for personal, non-commercial use only.
 
 ## Other files
 
