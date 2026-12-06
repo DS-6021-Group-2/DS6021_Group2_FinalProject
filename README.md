@@ -1,4 +1,6 @@
-# DS 6021 Movie Prediction Project
+# Movie Success Prediction
+
+**UVA DS 6021 · Group 8**
 
 [![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://ds6021group2finalproject.streamlit.app/)
 

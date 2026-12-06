@@ -1,4 +1,4 @@
-# Reel Predictions Executive Summary
+# Movie Success Prediction: Executive Summary
 
 ## Background
 

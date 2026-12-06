@@ -1,4 +1,6 @@
-# Movie Potential app
+# Movie Success Prediction app
+
+**UVA DS 6021 · Group 8**
 
 Live predictions from linear regression with L1 regularization (Lasso) for ratings and logistic regression with L2 regularization (Ridge) for financial categories, plus all-model comparisons and project context. Run from the repository root:
 

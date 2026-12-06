@@ -1,8 +1,8 @@
 # DS 6021 Weekly Project Updates
 
-**Project:** Movie Rating & Recommendation App
+**Project:** Movie Success Prediction
 
-**Project repository:** [DS6021 Group 8 Final Project](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject)
+**Project repository:** [Movie Success Prediction — DS 6021 Group 8](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject)
 
 These entries record the team's progress at different stages. Earlier dataset counts and binary financial labels are historical; see the [project README](../README.md) and [codebook](CODEBOOK.md) for current datasets, models, and three-class definitions. December 4 activities are planned.
 

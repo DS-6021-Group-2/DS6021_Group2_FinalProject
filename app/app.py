@@ -14,7 +14,7 @@ import app.model_utils
 importlib.reload(app.model_utils)
 from app.model_utils import CLASS_LABELS, SUCCESS_MIN_VALIDATION_PRECISION, ROOT, VARIANTS, load_movie_catalog, load_comparisons, load_prediction_models, predict_movie, model_description
 
-st.set_page_config(page_title='Movie Potential | DS 6021', page_icon='🎬', layout='wide')
+st.set_page_config(page_title='Movie Success Prediction | DS 6021 · Group 8', page_icon='🎬', layout='wide')
 st.markdown('''<style>
 .block-container {max-width: 1200px; padding-top: 2rem;}
 .hero {background: linear-gradient(115deg,#102b35,#174e56); color:#fff;
@@ -38,7 +38,7 @@ button[data-baseweb="tab"] {font-weight:600;}
 .model-comparison .baseline-row {background:#f3f5f7; border-top:2px solid #cad5df;}
 </style>
 <div class="hero"><div class="eyebrow">DS 6021 · GROUP 8</div>
-<h1>Movie Potential</h1><p>Two perspectives on a movie: how viewers rate it, and how it performs at the box office.</p></div>''', unsafe_allow_html=True)
+<h1>Movie Success Prediction</h1><p>Two perspectives on a movie: how viewers rate it, and how it performs at the box office.</p></div>''', unsafe_allow_html=True)
 
 
 def comparison_table(frame, columns, title, table_key, percentages=(), highlight_model=None,
@@ -118,7 +118,7 @@ except (OSError, ValueError, AssertionError, KeyError) as exc:
     st.stop()
 
 with st.sidebar:
-    st.title('Movie Potential')
+    st.title('Movie Success Prediction')
     st.caption('A movie prediction research project')
     st.success('Live model predictions · later-test movies only.')
     st.markdown(f'**Prediction models**\n\nRatings → {rating_name}\n\nBust / Moderate success / Hit → {success_name}')

@@ -1,4 +1,6 @@
-# Project documentation
+# Movie Success Prediction: Documentation
+
+**UVA DS 6021 · Group 8**
 
 - [Codebook](CODEBOOK.md): datasets, variables, targets, and limitations.
 - [Project log](PROJECT_LOG.md): weekly updates, presentation roles, and final submission tasks.
