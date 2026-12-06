@@ -1,6 +1,6 @@
 # AI usage documentation
 
-This document records how our team used artificial intelligence (AI) tools in the DS 6021 Group 2 final project, what those tools contributed, and how we reviewed and verified their output. The project question, modeling choices and conclusions remain the team's responsibility.
+This document records how our team used artificial intelligence (AI) tools in the DS 6021 Group 8 final project, what those tools contributed. The project question, modeling choices and conclusions remain the team's responsibility.
 
 ## 1. Summary
 

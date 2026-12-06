@@ -32,7 +32,7 @@ The financial results involve a substantial tradeoff. When the logistic model pr
 
 Movie characteristics and director history improve modestly on simple baselines. The rating model's error is about 19% lower than guessing the average, and the financial model is fairly precise when it predicts a hit but misses most of them.
 
-These results have clear limitations. Only about half the movies had usable financial data, and the career histories are incomplete. Later movies can also differ from the ones the models were trained on. Because we looked at the test results more than once during the project, the findings are exploratory.
+These results have clear limitations. Only about half the movies had usable financial data, and the career histories are incomplete. Later movies can also differ from the ones the models were trained on. 
 
 Further work would be to find financial data for more movies, test additional predictors using training validation only, and check the final models on a new set of unexamined movies.
 

@@ -2,7 +2,7 @@
 
 **Project:** Movie Rating & Recommendation App
 
-**Project repository:** [DS6021 Group 2 Final Project](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject)
+**Project repository:** [DS6021 Group 8 Final Project](https://github.com/DS-6021-Group-2/DS6021_Group2_FinalProject)
 
 These entries record the team's progress at different stages. Earlier dataset counts and binary financial labels are historical; see the [project README](../README.md) and [codebook](CODEBOOK.md) for current datasets, models, and three-class definitions. December 4 activities are planned.
 
@@ -158,7 +158,7 @@ The planned session is **12 minutes**, including a 30-second buffer and three mi
 ### Working presentation resources
 
 - [Key Statistical Findings](https://docs.google.com/document/d/12KivC04apOyaQne_EhbOUYoLsSOwxlCHSMxOysDiXr0/edit?tab=t.0)
-- [DS 6021 Group 2 presentation](https://docs.google.com/presentation/d/15IVmITjz-XiiffDt6W-zeDe8Q13dUxHe/edit?slide=id.h164154fce2df9932_0_363#slide=id.h164154fce2df9932_0_363)
+- [DS 6021 Group 8 presentation](https://docs.google.com/presentation/d/15IVmITjz-XiiffDt6W-zeDe8Q13dUxHe/edit?slide=id.h164154fce2df9932_0_363#slide=id.h164154fce2df9932_0_363)
 
 ## Week 14 and beyond
 

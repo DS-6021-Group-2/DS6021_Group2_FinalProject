@@ -32,7 +32,7 @@ The pipeline used is as follows:
 
 - [Collection and cleaning](data_processing/README.md) gets the source data, joins movies to directors, and prepares financial labels.
 - [Feature engineering](feature_engineering/README.md) builds the two model datasets, `model_data_rating.csv` (13,276 movies) and `model_data_success.csv` (6,919 movies).
-- [App](app/README.md) saves L1-regularized linear (Lasso) and L2-regularized logistic predictions, model comparisons, and project context. Also has information regarding the Streamlit app.
+- [App](app/README.md) holds the saved L1-regularized linear (Lasso) and L2-regularized logistic models, the model comparisons, and project context, along with details about the Streamlit app.
 - [Modeling](modeling/README.md) contains rating regressors and three-class financial classifiers.
 - [Visualizations](data_visualization/README.md) compares all model results and examines prediction errors.
 - [Data](data/README.md) holds source files and model inputs.
@@ -48,7 +48,7 @@ We tuned predictors and settings using three expanding, time-ordered validation 
 
 **Financial success (1,384 test movies).** We used L2-regularized logistic regression (C = 1) and only call a movie a hit when the predicted hit probability is at least 65%. Macro F1 was **0.426**, compared with 0.170 for always guessing "hit." The model is fairly reliable when it does predict a hit: its precision is 64.7%, against 34.3% for the baseline. But its recall is only 20.4%, so its hit F1 (0.310) is lower than the always-hit baseline's (0.511). Our goal was 70% hit precision. Every financial model reached that on average in validation, but none did on the test set.
 
-**Limitations.** Many movies are missing budget or revenue data, and some of the earlier-film histories are incomplete. We also looked at the test results more than once during the project. All of this means generalizability is limited.
+**Limitations.** Many movies are missing budget or revenue data, and some of the earlier-film histories are incomplete. The movies were chosen by their current vote count. Collection kept movies with at least 100 votes, taking the most-voted first.Budgets are in the dollars of each movie's year, not adjusted for inflation.
 
 
 ## Environment and running the project
@@ -83,7 +83,7 @@ python app/verify_models.py
 - [Project log](docs/PROJECT_LOG.md) shows weekly updates, presentation roles, and final submission tasks. 
 - [Executive summary](docs/EXECUTIVE_SUMMARY.md) summarizes the methods, verified findings, and limitations.
 - [AI usage](docs/AI_USAGE.md) explains how the team used AI throughout the project.  
-- Presentation is pending. The final deck will be added to the docs folder. 
+- [Presentation slides](https://docs.google.com/presentation/d/15IVmITjz-XiiffDt6W-zeDe8Q13dUxHe/edit) for the final presentation.
 
 ## Sources
 

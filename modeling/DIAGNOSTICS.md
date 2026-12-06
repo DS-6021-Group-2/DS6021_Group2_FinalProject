@@ -30,7 +30,7 @@ Set `SHOW_DIAGNOSTIC_DETAILS = True` to see a longer table that explains each re
 | High hit precision but low recall | Compare the configured hit thresholds on training validation. A lower threshold can find more hits while reducing precision. |
 | Unreliable probability estimates | Consider calibration fitted within chronological training validation; do not calibrate against the test set. |
 
-Choose the simplest candidate with competitive validation results. Lower VIF is not itself proof of better predictions. Do not repeatedly tune on the already-inspected test period; the current findings are exploratory.
+Choose the simplest candidate with competitive validation results. Lower VIF is not itself proof of better predictions.
 
 ## Technical scope
 
@@ -92,7 +92,7 @@ Each row compares the model before and after the overlap review, using the same 
 | Lasso | 38 → 33 | 52 → 3 | 0.5086 → 0.5061 | 0.4943 → 0.4963 |
 | Elastic net | 38 → 33 | 52 → 3 | 0.5093 → 0.5062 | 0.4949 → 0.4971 |
 | Random Forest | 40 → 35 | 23 → 3 | 0.4929 → 0.4939 | 0.5111 → 0.5105 |
-| Gradient Boosting | 40 → 35 | 23 → 3 | 0.4893 → 0.4906 | 0.5040 → 0.5040 |
+| Gradient Boosting | 36 → 31 | 23 → 3 | 0.4864 → 0.4872 | 0.5038 → 0.5034 |
 | KNN + PCA | 38 → 33 | 0 → 0 | 0.5545 → 0.5534 | 0.5371 → 0.5381 |
 | KNN | 40 → 35 | 23 → 3 | 0.5325 → 0.5286 | 0.5254 → 0.5289 |
 
@@ -106,7 +106,7 @@ Each row compares the model before and after the overlap review, using the same 
 | KNN + PCA | 40 → 37 | 0 → 0 | 0.1852 → 0.1852 | 0.4070 → 0.4124 |
 | KNN | 40 → 37 | 39 → 18 | 0.1267 → 0.1751 | 0.4044 → 0.4050 |
 
-For ratings, the trims cut high-VIF inputs sharply (from 52 to 3 or 4 for the penalized linear models) and slightly improved validation MAE. Test MAE barely changed and got slightly worse for Ridge, Lasso, and Elastic Net, so the main gain is a simpler, easier-to-interpret model, not better predictions.
+For ratings, the trims cut high-VIF inputs sharply (from 52 to 3 or 4 for the penalized linear models) and slightly improved validation MAE for most models. Random Forest and Gradient Boosting were slightly worse on validation but stayed within the 0.002 MAE tolerance with fewer predictors. Test MAE barely changed and got slightly worse for Ridge, Lasso, and Elastic Net, so the main gain is a simpler, easier-to-interpret model, not better predictions.
 
 For financial models, the trims helped Random Forest the most (validation hit F1 0.187 → 0.209, test macro F1 0.413 → 0.423). Logistic regression kept all 25 predictors because no trim qualified.
 

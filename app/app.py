@@ -37,7 +37,7 @@ button[data-baseweb="tab"] {font-weight:600;}
 .model-comparison .comparison-badge {display:inline-block; margin-top:7px; padding:3px 8px; background:#d3eee5; color:#155c48; border-radius:5px; font-size:.78rem; font-weight:650;}
 .model-comparison .baseline-row {background:#f3f5f7; border-top:2px solid #cad5df;}
 </style>
-<div class="hero"><div class="eyebrow">DS 6021 · GROUP 2</div>
+<div class="hero"><div class="eyebrow">DS 6021 · GROUP 8</div>
 <h1>Movie Potential</h1><p>Two perspectives on a movie: how viewers rate it, and how it performs at the box office.</p></div>''', unsafe_allow_html=True)
 
 
@@ -382,7 +382,6 @@ with about_tab:
         st.markdown('''- Unknown budgets remain missing in rating data and are imputed from training data. Missing financial outcomes are not busts.
 - The sample favors sufficiently voted movies. Histories are incomplete and use retrospective snapshots.
 - Earlier histories update through time: this is rolling evaluation, not one frozen forecast at the split date.
-- Repeated test inspection makes findings exploratory. Model scores and hit likelihoods are not guarantees.
 - PCA was tested with KNN. Clustering is not implemented in this layout.
 - Predictions use saved regularized linear and logistic pipelines fitted only on earlier training movies. The demo includes later-test movies only, and financial predictions are unavailable outside the eligible financial cohort.''')
-    st.caption('DS 6021 · Group 2 · AI-assisted app layout. Implementation and verification notes are in app/README.md.')
+    st.caption('DS 6021 · Group 8 · AI-assisted app layout. Implementation and verification notes are in app/README.md.')

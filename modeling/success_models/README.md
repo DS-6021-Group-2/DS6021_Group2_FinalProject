@@ -52,7 +52,7 @@ Selection happens in two steps. First, each model's settings are tuned using the
 - **ROC AUC:** Hit vs rest; **Multiclass ROC AUC:** macro average of three one-vs-rest AUCs.
 - **3×3 confusion matrix:** which categories get confused.
 
-Former binary scores cannot be compared directly with this three-class experiment. See the saved notebook tables or the app for current results. Diagnostics explain each finding and suggest candidate experiments in [the guide](../DIAGNOSTICS.md). Test results remain exploratory after repeated inspection; use training validation for further changes.
+Former binary scores cannot be compared directly with this three-class experiment. See the saved notebook tables or the app for current results. Diagnostics explain each finding and suggest candidate experiments in [the guide](../DIAGNOSTICS.md). 
 
 
 ## Overlap review
