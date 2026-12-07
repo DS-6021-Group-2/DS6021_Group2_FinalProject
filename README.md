@@ -14,7 +14,9 @@ We predict two things from movie characteristics and earlier film history:
 
 ## Start here
 
-The datasets are already in the repo, so no extra data collection is necessary. The simplest way to see the results is the Streamlit link above. More information about the dashboard can be found here: [App guide](app/README.md).
+To explore the results, open the Streamlit app above or follow the [App guide](app/README.md) to run it locally. Collected source tables and processed datasets are included so the app and models can run using the saved data without API credentials.
+
+To review or rebuild the data pipeline, start with [Collection and cleaning](data_processing/README.md), which includes the TMDB API pull, IMDb collection, dataset joining, and cleaning code. Then follow [Feature engineering](feature_engineering/README.md) to see how the model inputs were created. Rebuilding requires the collection credentials and source downloads described in those guides; fresh downloads may differ from our saved snapshot.
 
 To compare models, start with these two notebooks:
 
