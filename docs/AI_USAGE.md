@@ -1,50 +1,39 @@
-# AI usage documentation
+# Movie Success Prediction — Group 8: Generative AI Usage
 
-This document records how our team used artificial intelligence (AI) tools in Movie Success Prediction, the DS 6021 Group 8 final project, and what those tools contributed. The project question, modeling choices and conclusions remain the team's responsibility.
+Our team used generative AI to support development and understanding throughout the project. We used AI to help explain modeling concepts, debug errors, improve visualizations, and edit documentation. We established the research question, directed the analysis, and were responsible for the final interpretation and presentation of results.
 
-## 1. Summary
+The tools used included OpenAI Codex and Anthropic Claude.
 
-The team used OpenAI Codex and Anthropic Claude through the Claude app and Claude Code. Assistance included drafting and revising code, debugging, explanations of modeling methods, review of saved results, and clearer writing in documentation and notebooks. AI also helped build and update the Streamlit app and run the project's verification scripts. The linked presentation identifies Gemini-generated slide content as well.
+## Claire: KNN, PCA, and Data Preparation
 
-## 2. Tools used
+Claude Sonnet 5.5 Medium assisted Claire with implementing and debugging KNN models and incorporating PCA into preprocessing pipelines. It helped explain neighbor count, weighting methods, retained variance, and comparisons with and without dimensionality reduction. Additional assistance supported explanations of data collection, dataset merging, and preprocessing steps. Claude Sonnet 5.5 Medium also helped organize notebook commentary and interpret PCA results, including whether reducing the input dimensions improved predictive performance.
 
-| Tool | Access | Main purposes |
-|---|---|---|
-| Claude (Anthropic) | Claude app and Claude Code | Debugging, code review, grammar and sentence structure in Markdown, notebook formatting, and Streamlit app updates |
-| Codex (OpenAI) | Codex coding assistant | Model and preprocessing code, tuning and diagnostics, visualizations, Streamlit integration, repository organization, documentation, and verification |
-| Gemini (Google) | Presentation assistance | Slide content/layout assistance identified in the [linked presentation](https://docs.google.com/presentation/d/15IVmITjz-XiiffDt6W-zeDe8Q13dUxHe/edit) |
+## Daniel: Documentation, Code Explanations, and Readability
 
-## 3. How AI was used
+Claude assisted Daniel with revising READMEs, comments, docstrings, and explanations throughout the repository. It helped clarify descriptions of data preparation, modeling procedures, diagnostics, and execution instructions. Additional assistance supported editing the codebook and executive summary for consistent terminology and readable explanations. This work focused on communicating how the project operates, what its variables and results mean, and how another reader could understand and reproduce the analysis.
 
-- **Debugging.** Claude helped locate and explain errors in the Python scripts and notebooks and suggested fixes.
-- **Code review.** Claude reviewed code for correctness and flagged problems such as bugs, inconsistent labels and reported numbers that did not match saved outputs.
-- **Grammar and sentence structure.** Claude corrected grammar and sentence structure in the project's Markdown files, including the READMEs and the documents in `docs/`.
-- **Notebook formatting.** Claude helped make the Jupyter notebooks easier to read by improving their formatting and layout.
-- **Streamlit app updates.** Claude Code wrote code changes to the app in `app/`, including the optional "Beat the model" section, explanatory captions on the prediction and comparison tabs, and updates to `app/README.md`.
-- **Modeling and visualization.** Codex helped draft and revise regression and classification notebooks, shared validation and diagnostic code, feature-history experiments, and comparison graphs. This included code generation as well as explanations, debugging, and refactoring.
-- **Integration and reproducibility.** Codex helped connect saved pipelines to the app, reorganize repository paths, check predictions and recorded scores, and repair source-fingerprint metadata after verified wording-only edits. These repairs preserved fitted model weights, datasets, and predictive results.
-- **Experiment records.** Codex helped assemble the tracked experiment logs from saved reports, notebook outputs, and Git history, separating historical binary experiments from the final three-class models.
+## Merasia: IMDb Collection, Gradient Boosting, and Model Evaluation
 
-AI-assisted code is identified by notices in the relevant notebooks and Python files. The notices indicate assistance or revisions, not that AI independently completed every part of a file. Main affected areas include:
+Claude assisted Merasia with IMDb collection code, initial classification experiments, and gradient boosting implementation. It helped debug errors, explain tuning parameters, and revise search configurations for rating and financial-success models. Additional assistance supported graphs, notebook explanations, and interpretation of model comparisons. Claude also helped explain why broader parameter searches did or did not improve validation results and how those experiments related to the models retained in the project.
 
-- `app/app.py`, `app/model_utils.py`, `app/export_models.py`, `app/verify_models.py`, `app/README.md`
-- `modeling/helpers/model_workflow.py`, `modeling/helpers/model_diagnostics.py`, `modeling/helpers/financial_outcomes.py`, `modeling/helpers/overlap_review.py`
-- `modeling/DIAGNOSTICS.md`
-- The notebooks under `modeling/`, `data_visualization/`, `data_processing/`, and `feature_engineering/`, including AI-assisted revisions to existing team code.
-- Data-processing Python utilities, the director-history comparison helper, and the verification scripts under `tests/`.
+## Shuvam: Exploration, Feature Engineering, and Application Features
 
-## 4. How we reviewed and verified AI output
+Claude assisted Shuvam with exploration, cleaning, feature engineering, and preparation of the modeling datasets. It helped troubleshoot transformations and explain predictors derived from movie characteristics and earlier film histories. Additional assistance supported logistic regression and random forest tuning and interpretation of evaluation metrics. Claude also helped revise the Streamlit application, including the “Beat the model” interaction, explanatory text, and comparisons between audience guesses, model predictions, and actual outcomes.
 
-- `app/verify_models.py` checks the app's packaged models and scores against the model notebooks and runs Streamlit interface tests. It verifies both saved pipelines against the recorded outputs for 3,871 rating and 1,384 financial test movies, along with class labels and missing-finance behavior.
-- The `tests/verify_*.py` scripts check the shared modeling helpers and project consistency.
-- Numbers reported in the documentation were compared with saved notebook outputs and `app/artifacts/comparisons.json`.
-- Updates reached `main` through team pull requests and direct commits after verification. The experiment logs document selection rules, results, and limitations.
-- These programmed checks establish implementation consistency; they do not prove that every assumption is correct or that all retrospective history values were available before release.
+## Walt: Linear Modeling, Visualization, and Application Development
 
-## 5. Prompts and project instructions
+Codex assisted Walt with drafting and revising linear regression, Ridge, Lasso, and Elastic Net code. It helped implement tuning controls, chronological validation, feature-group comparisons, and model visualizations. Additional assistance supported the Streamlit interface, integration of saved prediction models, and repository organization. Codex helped troubleshoot deployment errors and run verification checks to confirm that application updates preserved predictions and datasets.
 
-Requests were task-specific and refined through follow-up conversations. The team did not use project-specific `CLAUDE.md` files or Claude Skills and did not retain a separate versioned prompt record.
+## Testing and Verification
 
-## 6. Responsibility and limitations
+The project includes automated checks for chronological splits, financial category boundaries, predictor exclusions, overlapping inputs, and consistency across datasets and models. These checks are implemented in the `tests/verify_*.py` scripts, described in the [verification guide](../tests/README.md).
 
-The team remains responsible for checking AI-assisted code, understanding the methods, and explaining the conclusions. This record and the testing instructions document the assistance and review required by the final-project rubric.
+Separate application checks in [app/verify_models.py](../app/verify_models.py) verify that saved models load correctly, reproduce recorded predictions, and display consistent comparison metrics. They also check the three financial labels and the handling of movies without usable financial information.
+
+These checks provide evidence that the implementation behaves consistently. They do not establish that every modeling assumption is correct or that every historical feature was available before a movie’s release. These limitations are discussed alongside the results.
+
+Relevant repository files contain AI-assistance notices, and verification procedures are documented in the [testing](../tests/README.md) and [application](../app/README.md) READMEs.
+
+## Prompts and Project Instructions
+
+AI requests were task-specific and refined through follow-up conversations as the project developed. They covered coding, debugging, explanations, visualization, and documentation. We did not use project-specific `CLAUDE.md` files or Claude Skills, and we did not retain a separate versioned record of prompts.
